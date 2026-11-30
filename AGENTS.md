@@ -18,3 +18,13 @@
 工程技能位于 `.workbuddy/skills/`，为**项目级**安装，不影响其他项目。来源与版本见 `skills-lock.json`；更新方式见 `README.md`。
 
 涉及计划评审、需求拆解、TDD、代码评审等任务时，优先使用对应技能（如 `grilling`、`tdd`、`code-review`、`to-tickets`）。
+
+### 口径：本项目只用项目级版本
+
+本项目**只认** `.workbuddy/skills/` 下的副本。用户级目录 `~/.workbuddy/skills/` 里存在同源的 27 个同名技能，但不需要（也不应该）在全局禁用它们：
+
+- 加载顺序是「项目级 → 用户级 → 连接器 → 内置」，合并时按 frontmatter 的 `name` 去重，**先出现的项目级条目胜出**，用户级同名条目不会再进入技能列表。
+- 因此全局副本只在其他项目里生效，本项目看到的行为全部来自项目级文件（含 `disable-model-invocation` 等 frontmatter 字段）。
+- 反例提醒：不要去改/删 `~/.workbuddy/skills/` 里的同名技能来"治重复"，那会影响其它项目，且不会改变本项目结果。
+
+改动技能请只改 `.workbuddy/skills/`，并同步更新 `skills-lock.json`（用 `npx skills@latest update` 或按需 `add`）。
