@@ -169,6 +169,7 @@
 - **诗题**：意译，每首**只有一个**固定译名，全站唯一，登记在 `terminology.md` 附录 A，构建期校验 `title` 必须命中。
 - **词**：页面标题写作 `音译词牌: 副题意译`，如 `Ru Meng Ling: Last Night's Sparse Rain and Sudden Wind`；词牌的意译（Like a Dream）只在方法页解释一次，不在每页重复。
 - **诗人名**：拼音，姓前名后，无连字符、无调号：`Li Bai`、`Li Qingzhao`；不用 `Li Po` / `Li T'ai-po`。
+- **页面 `<title>` 的拼装**（`{英文诗题} · Shiyun`、诗人名不进 title、分隔符固定 ` · `）见 [`site-identity.md`](./site-identity.md) §4；本节只定诗题与诗人名怎么写。
 - **朝代**：诗人页首次出现处写 `Tang` / `Song` / `Southern Tang`，正文不重复。李煜按**五代（南唐）**标注，不归宋——与站点对外「Tang and Song poetry」的说法不冲突：那是收诗口径，不是朝代归类。
 
 ---
