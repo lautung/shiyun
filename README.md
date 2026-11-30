@@ -69,4 +69,15 @@ npx skills@latest add mattpocock/skills --copy -a codebuddy
 
 ## 许可
 
-代码与内容许可待定。
+四类内容分别授权，**不共用一份许可**：
+
+| 对象 | 许可 | 文件 |
+|---|---|---|
+| 代码（Astro 站点、页面模板、构建脚本） | MIT | `LICENSE` |
+| 内容（自建英译、四类注释、拼音数据、方法页长文、站点文案） | CC BY-SA 4.0 | `LICENSE-CONTENT` |
+| 原诗文本与诗题汉字（20 首，唐五代宋） | 公有领域 | — |
+| 字体 Noto Serif SC、Source Serif 4 | SIL OFL 1.1 | `public/fonts/OFL.txt` |
+
+裁判依据、页脚固定文案与音频授权前置条件见 [`docs/spec/licensing.md`](docs/spec/licensing.md)——它是许可的唯一真源。
+
+> 三份许可文件随站点实现一并落地：规格已定，文件尚未创建。

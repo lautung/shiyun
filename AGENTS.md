@@ -12,6 +12,7 @@
 - 中文文案使用中文全角标点；代码、配置、路径中使用 ASCII 直引号。
 - 提交信息使用中文，格式：`<类型>: <简述>`，类型取 `feat` / `fix` / `docs` / `chore` / `refactor`。
 - 不提交 `node_modules/`、构建产物、`.env` 及本地缓存。
+- 许可：代码 MIT、自建内容 CC BY-SA 4.0、字体 SIL OFL 1.1。唯一真源是 [`docs/spec/licensing.md`](docs/spec/licensing.md)，改许可只改它，别在别处另立说法。
 
 ## 技能
 
