@@ -72,7 +72,7 @@ Shiyun · Chinese Poems, Line by Line
 ### 单一真源
 
 - `astro.config.mjs` 的 `site` 是**唯一** base URL 来源；`Astro.site` 是唯一读取口。canonical / hreflang / OG `og:url` / sitemap / `_redirects` 的全部绝对地址由它派生。
-- 内容 YAML 里**不写绝对 URL**，不写死域名（校验规则 13）。`furtherReading` 只放外链。
+- 内容 YAML 里**不写绝对 URL**，不写死域名（校验规则 13）。`furtherReading` 是**站内引用**，写 `{ poem: <slug>, note? }`（#6），由路由拼路径；确需站外链接时写完整外链 URL，绝不写本站绝对地址。
 - 页面模板不得手写 `'https://shiyun.lautung.com'` 字面量。
 
 ### 迁移预案（换独立域名时）

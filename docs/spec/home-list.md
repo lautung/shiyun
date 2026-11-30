@@ -117,7 +117,7 @@ footer       完整锁形 ＋ 一行许可（#15）
 - **不设筛选器 / 排序切换**：唯一有效的轴是 #8 的难度序，给第二个轴等于让读者放弃第一个。
 - **不做「推荐 / 精选 / 热门」标记**：没有数据支撑，首批 20 首本身已经是精选。
 - **复核阈值**：内容增长到 **> 40 首**时重新评估搜索（挂 [#16](https://github.com/lautung/shiyun/issues/16)）；40 首以下按本文件执行。
-- **主题索引不在这里**：是否单独成页归 [#18](https://github.com/lautung/shiyun/issues/18)，本文件不预设主题分组，也不在诗单上放主题筛选。
+- **主题索引不在这里，也不存在**：是否单独成页归 [#18](https://github.com/lautung/shiyun/issues/18)，结论是**不建**——20 首、10 个主题，10 个索引页里 7 个会显示 ≤4 首。本文件不预设主题分组，也不在诗单上放主题筛选；重估条件见 [`content-growth.md`](./content-growth.md) §6。
 
 ---
 
@@ -150,4 +150,4 @@ footer       完整锁形 ＋ 一行许可（#15）
 - 首页 `preview` 之外的部分（H1、副句、方法页弱链）照 [`site-identity.md`](./site-identity.md) §2 与 [`method-page.md`](./method-page.md) §1 的分工表落地。
 - → [#14](https://github.com/lautung/shiyun/issues/14) 验收指标：本文件 §1 的屏数可直接作基线（首页 1.06 / 诗单 2.0 桌面，1.25 / 2.8 手机）。
 - → [#16](https://github.com/lautung/shiyun/issues/16) 内容增长：> 40 首时复核 §8 的搜索阈值。
-- → [#18](https://github.com/lautung/shiyun/issues/18) 主题索引：与本文件不重叠，索引页若成立，入口由它自己定，不改诗单的排序。
+- → [#18](https://github.com/lautung/shiyun/issues/18) 主题索引：**结论是不建索引页**，诗间关联只走单诗页篇末的手写 `Read next to it`；本文件的排序与行内字段不受影响。

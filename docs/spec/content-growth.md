@@ -107,9 +107,10 @@
 
 ## 6 增长的边界
 
-- **主题词表冻结在 10 个**（`moon`/`wine`/`parting`/`landscape`/`frontier`/`homesickness`/`seasons`/`history`/`longing`/`labor`）。新增一个主题是**三处联动**：`src/data/themes.yaml`、`src/i18n/terms/<lang>.yaml` 的双语标签、以及重估 #18 的索引页结论。三处联动是有意的摩擦——加标签顺手，加主题不顺手。
+- **主题词表冻结在 10 个**（`moon`/`wine`/`parting`/`landscape`/`frontier`/`homesickness`/`seasons`/`history`/`longing`/`labor`）。`themes` **不渲染给读者**（[#18](https://github.com/lautung/shiyun/issues/18) 结论：不建主题索引页，单诗页也不出 chip），所以它是**写作期的覆盖清单**，不是导航标签。新增一个主题是**两处联动**：`src/data/themes.yaml` 与下面这行覆盖核对——首 20 首须覆盖月 / 山水 / 离别 / 思乡 / 边塞 / 咏史 / 时序 / 农事各至少一首。双语标签不再需要：`themes` 不出现在任何页面，`src/i18n/terms/<lang>.yaml` 里没有它的位置。摩擦变小了，但**加标签的纪律不变**——词表是覆盖核对的刻度，不是分类的自由度。
 - **诗人不设白名单**：`poets/` 是数据不是配置，随诗增长。唯一约束是 `slug` 全局唯一（#6 规则 4）。
 - **40 首是复核触发器，不是硬门**：到 40 首时重估三件事——字体子集是否仍在「不重复汉字 ≤ 1500」护栏内（#2）、诗单是否要分页或搜索（#13 的复核阈值）、主题索引是否成立（#18）。没有自动动作，写在这里是为了让「下次重开地图」有触发条件。
+- **主题索引的复核触发条件**（#18）：**任一主题 ≥ 5 首，或总诗数 ≥ 40，先到者为准**；两项都不沾就不建。到点重估的是「索引页这一形态」，不是「主题词表」——词表冻结在 10 个，与索引页无关。
 - **投稿不在射程**：地图 Out of scope 已排除社区与投稿，本文件只写自有内容。若将来开投稿，入站授权按 [`licensing.md`](./licensing.md) §3.4，届时是**重画地图**级别的事，不在增长流程里预留通道。
 
 ---
@@ -128,6 +129,6 @@
 
 - **实现会话**：`scripts/new-poem.mjs`、`scripts/gates/content.mjs`、`scripts/gates/render.mjs`、`scripts/font-charset.mjs`（承 #2），四个 `npm run` 入口（`fonts` / `gates` / `deploy` / `new:poem`）；`src/content.config.ts` 承载 §1 结构层的全部规则。
 - **→ [`acceptance.md`](./acceptance.md)**：§4 的三条计数断言已按本文件改写；`acceptance.md` 不再出现「恰 20」这类常数。
-- **→ #18 主题索引**：若索引页成立，加诗须顺带补该主题的索引页文案（主题页文案是内容，不是配置）。
+- **→ #18 主题索引**：**结论是不建索引页**（触发条件见 §6）。加诗只多出 `furtherReading` 那几条手写互链，不产生任何索引页文案；`themes` 仍然逐首填，因为它要过 §2 第 1 步的选题条件与 §6 的覆盖核对。
 - **→ #19 页面交付物**：sitemap 与 OG 按「已发布页数」生成，加诗自动覆盖，无需改配置。
 - **→ [#17 第二批语种](https://github.com/lautung/shiyun/issues/17)**：进入条件、顺序与成本归 [`roadmap.md`](./roadmap.md)。落地形态是「加一种语言即把本文件第 4 步重复一遍」：加一首诗 = 1 份正本 + N 份讲解 + N 次双签（`roadmap.md` §7.2）；语种进入条件不因增长而变。

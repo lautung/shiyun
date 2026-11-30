@@ -88,6 +88,7 @@
 | `allusion` 单条 | **70 词** |
 | 单诗 `annotations` 合计 | **300 词**（约 5–8 条） |
 | `context` | **120 词** |
+| `furtherReading[].note` 单条 | **25 词**（页面只渲染前 2 条，见 `poem-page.md` §2） |
 | `translation` 单行 | **14 词** |
 
 超预算时的取舍顺序：先删「读者自己看得出」的注，再压缩 `allusion`，最后才动 `image`——意象注是本站的差异点，最后牺牲。
@@ -187,13 +188,14 @@
 
 ## 9. 校验规则（并入 #6 的 schema）
 
-在 #6 已定的 7 条之外，新增 5 条，全部**构建失败**级：
+在 #6 已定的 7 条之外，新增 6 条，全部**构建失败**级：
 
 8. `translation[]` 每行词数 ≤ 14。
 9. `annotations[].text` 词数：`gloss` ≤ 20，`reading` / `image` ≤ 45，`allusion` ≤ 70。
 10. 单诗 `annotations[].text` 合计 ≤ 300 词；`context` ≤ 120 词。
 11. `title` 必须命中 `terminology.md` 附录 A 的固定译名。
 12. `terminology.md` 的「禁用」列出现在任一 `translation` / `annotations` 文本中（大小写不敏感）即失败。
+13. `furtherReading[].note` ≤ 25 词；`poem` 必须是已在 `poems/` 里的 slug（站内引用，不写 URL——见 `site-identity.md` §3）。
 
 ---
 
