@@ -143,5 +143,5 @@ GSC 没有「语言」维度，只有国家。用**国家代理口径**：
 - **→ [`acceptance.md`](./acceptance.md)**：§7.1 三条是改门槛，改完 `acceptance.md` 不再出现「英语母语签」这类单语种措辞。
 - **→ [`content-growth.md`](./content-growth.md)**：§7.2 把「一份讲解」变成「N 份讲解」。
 - **→ [`writing-spec.md`](./writing-spec.md)**：§4 的译法与字数换算系数是新语种开工前必须先定的一件事。
-- **→ #19 页面交付物**：`hreflang`、`sitemap`、OG 卡片都按语种数生成，语种上线即扩一列。
+- **→ [`site-delivery.md`](./site-delivery.md)**：`hreflang`、`sitemap`、OG 卡片都按语种数生成，语种上线即扩一列（OG 路径 `/og/<lang>/…` 自动对齐，`@type` 与字段不变）。
 - **→ #18 主题索引**：**结论是不建**，所以第二语种不带额外的主题页文案；若 [`content-growth.md`](./content-growth.md) §6 的触发条件达标，届时每语种各写一份。

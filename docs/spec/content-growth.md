@@ -130,5 +130,5 @@
 - **实现会话**：`scripts/new-poem.mjs`、`scripts/gates/content.mjs`、`scripts/gates/render.mjs`、`scripts/font-charset.mjs`（承 #2），四个 `npm run` 入口（`fonts` / `gates` / `deploy` / `new:poem`）；`src/content.config.ts` 承载 §1 结构层的全部规则。
 - **→ [`acceptance.md`](./acceptance.md)**：§4 的三条计数断言已按本文件改写；`acceptance.md` 不再出现「恰 20」这类常数。
 - **→ #18 主题索引**：**结论是不建索引页**（触发条件见 §6）。加诗只多出 `furtherReading` 那几条手写互链，不产生任何索引页文案；`themes` 仍然逐首填，因为它要过 §2 第 1 步的选题条件与 §6 的覆盖核对。
-- **→ #19 页面交付物**：sitemap 与 OG 按「已发布页数」生成，加诗自动覆盖，无需改配置。
+- **→ [`site-delivery.md`](./site-delivery.md)**：sitemap、JSON-LD 与 OG 卡片都按「已发布页数」生成，加诗自动覆盖（OG 每首一张内容卡），无需改配置。
 - **→ [#17 第二批语种](https://github.com/lautung/shiyun/issues/17)**：进入条件、顺序与成本归 [`roadmap.md`](./roadmap.md)。落地形态是「加一种语言即把本文件第 4 步重复一遍」：加一首诗 = 1 份正本 + N 份讲解 + N 次双签（`roadmap.md` §7.2）；语种进入条件不因增长而变。

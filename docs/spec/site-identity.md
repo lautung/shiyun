@@ -164,6 +164,6 @@ Shiyun · Chinese Poems, Line by Line
 未定、归别处：
 
 - 首页主 CTA 与首屏排布 → #13；
-- 结构化数据、OG 图、sitemap 细节 → #19；
+- 结构化数据、OG 图、sitemap 细节 → [`site-delivery.md`](./site-delivery.md)；
 - 暗色模式、打印、PWA → 地图 fog；
 - 页脚那行许可与署名的具体文字 → #15。
