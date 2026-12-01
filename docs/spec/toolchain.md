@@ -141,7 +141,7 @@ v7 默认按 JSX 规则剥掉行内元素之间的空格：`<span>hello</span><e
 
 ## 8 移交
 
-- **实现会话**：`package.json`（`engines` / `packageManager` / caret 依赖）、`.npmrc`（`engine-strict=true`）、`.node-version`、`astro.config.mjs`（`compressHTML: true` ＋ 注释）、`scripts/gates/content.mjs` 的版本自检（§4.1 的四个判断）。`package-lock.json` 首次 `npm i` 后提交。
+- **实现会话**：**执行单见 [#22](https://github.com/lautung/shiyun/issues/22)**——本文件说「为什么」，票说「做什么、怎么验」。要落地的是 `package.json`（`engines` / `packageManager` / caret 依赖）、`.npmrc`（`engine-strict=true`）、`.node-version`、`astro.config.mjs`（`compressHTML: true` ＋ 注释）、`scripts/gates/content.mjs` 的版本自检（§4.1 的四个判断）。`package-lock.json` 首次 `npm i` 后提交。
 - **→ [`acceptance.md`](./acceptance.md)**：§3 A 新增一行「工具链版本自检」，§8 移交段补一条指向本文件；其余门槛不受影响。
 - **→ [`content-growth.md`](./content-growth.md)**：§1「跨文件」层的职责清单加上版本自检（它和第 4 层是同一条规则，只在一层实现）。
 - **→ [`site-delivery.md`](./site-delivery.md)**：§4.4「Linux 构建容器」改写为「换一台机器 clone」；§8「留给后面的 / Astro 与 Node 版本锁定」由本文件销账。
