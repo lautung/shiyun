@@ -6,31 +6,48 @@
 
 ## 当前状态
 
-仓库基础设施已就绪（Git、忽略规则、换行符/编码约定、项目级技能）。规格文档在 `docs/spec/` 逐步积累，页面与内容尚未开始建设。
+工具链骨架已落地：Astro 7 + Node 版本在 `npm i` 时硬失败，`npm run gates:content` 在部署前再验一次；页面只有一张占位页，真实内容与页面形态尚未开始建设。
 
 ## 目录结构
 
 ```
 .
 ├── .workbuddy/
-│   └── skills/            # 项目级技能（仅对本项目生效，见下文）
+│   └── skills/                 # 项目级技能（仅对本项目生效，见下文）
 ├── docs/
-│   └── spec/              # 站点规格：写作规范、定译表等
-├── skills-lock.json       # 技能来源与版本锁定，便于复现与更新
-├── .gitattributes         # 统一 LF 换行、二进制标记
-├── .editorconfig          # 编码 / 缩进约定
+│   └── spec/                   # 站点规格：写作规范、定译表等
+├── scripts/
+│   └── gates/
+│       ├── content.mjs         # 工具链版本自检（纯函数 + 薄 CLI）
+│       └── content*.test.mjs   # 自检的测试（node --test）
+├── src/
+│   └── pages/
+│       └── index.astro         # 占位页，只为让 build 有东西可构建
+├── skills-lock.json            # 技能来源与版本锁定，便于复现与更新
+├── package.json                # engines / packageManager / caret 依赖
+├── package-lock.json           # 提交进仓库，确定性只由它提供
+├── .npmrc                      # engine-strict=true（engines 从警告变硬失败）
+├── .node-version               # 提示用：Volta / nvm 自动切换
+├── astro.config.mjs            # 显式 compressHTML: true
+├── .gitattributes              # 统一 LF 换行、二进制标记
+├── .editorconfig               # 编码 / 缩进约定
 ├── .gitignore
-├── AGENTS.md              # 面向 AI 协作的项目约定
+├── AGENTS.md                   # 面向 AI 协作的项目约定
 └── README.md
 ```
 
-## 本地预览
-
-纯静态页面可直接打开 `index.html`，或启动任意静态服务器：
+## 本地开发
 
 ```bash
-npx serve .
+npm ci                 # 按 lockfile 装依赖（复现用；npm i 只用于重建 lockfile）
+npm run dev            # 开发服务器
+npm run build          # 构建到 dist/（纯静态，可直接托管）
+npm run preview        # 预览构建产物
+npm run gates          # 版本自检 + 构建（部署前必过）
+npm test               # node --test，跑版本自检的断言
 ```
+
+版本不对时**装不上依赖**（`.npmrc` 的 `engine-strict=true`），装上了也有 `npm run gates` 兜底。地板值与推导见 [`docs/spec/toolchain.md`](docs/spec/toolchain.md)。
 
 ## 项目级技能
 

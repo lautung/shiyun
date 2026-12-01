@@ -4,10 +4,11 @@
 
 ## 项目
 
-诗韵（Shiyun）——中国古诗词静态网页。纯静态，无构建步骤时不引入打包器；如后续需要构建，优先保持产物可直接托管于任意静态服务。
+诗韵（Shiyun）——中国古诗词静态网页。构建用 Astro，产物 `dist/` 必须能直接托管于任意静态服务（不引入运行时后端）。
 
 ## 约定
 
+- 工具链地板：Node ≥ 22.23.4、Astro 7.x。由 `.npmrc` 的 `engine-strict`（装的时候就失败）与 `npm run gates:content`（部署前再验）双拦；地板值的推导见 [`docs/spec/toolchain.md`](docs/spec/toolchain.md)，改版本先改那份。
 - 文本文件一律 UTF-8 + LF（由 `.gitattributes`、`.editorconfig` 保证）。
 - 中文文案使用中文全角标点；代码、配置、路径中使用 ASCII 直引号。
 - 提交信息使用中文，格式：`<类型>: <简述>`，类型取 `feat` / `fix` / `docs` / `chore` / `refactor`。

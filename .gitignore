@@ -6,6 +6,7 @@ node_modules/
 dist/
 build/
 .output/
+.astro/
 *.local
 
 # 环境变量与密钥
