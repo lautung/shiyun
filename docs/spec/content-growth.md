@@ -13,7 +13,7 @@
 | 层 | 位置 | 查什么 | 什么时候跑 | 失败代价 |
 |---|---|---|---|---|
 | **结构** | `src/content.config.ts`（zod） | 单文件内的字段与不变量：拼音与去标点字数 1:1、`translation` 行数 = 展平行数、`anchor` 区间不越行界、`themes ⊆ 词表`、`form: ci` 必有 `ciPattern`、`metaDescription` ≤ 155 字符 | `npm run build` 免费跑；也是 `gates` 的第一步 | 秒级，报错定位到文件与字段 |
-| **跨文件** | `scripts/gates/content.mjs` | schema 表达不了的：**字体子集覆盖**（读 woff2 cmap）、术语表命中（#7 守卫 B）、诗题命中定译表附录 A、`id` 命中正本（#7 守卫 E）、`en` 讲解必填、内容文件无域名字面量 | `npm run gates` | 秒级，纯文本＋一次 woff2 读取 |
+| **跨文件** | `scripts/gates/content.mjs` | schema 表达不了的：**字体子集覆盖**（读 woff2 cmap）、术语表命中（#7 守卫 B）、诗题命中定译表附录 A、`id` 命中正本（#7 守卫 E）、`en` 讲解必填、内容文件无域名字面量、**工具链版本自检**（[`toolchain.md`](./toolchain.md) §4.1） | `npm run gates` | 秒级，纯文本＋一次 woff2 读取 |
 | **成品** | `scripts/gates/render.mjs` | 对 `dist/` 断言：诗单行数与编号连续、首页行数、尾注条数 = `annotations.length`、`<title>` 后缀、内部链接零 4xx | `npm run gates`（`build` 之后） | 秒级，但必须先构建 |
 
 **为什么这样切**：schema 在 `astro build` 里免费跑、天然带行号，单文件结构没有理由放到外面；字体覆盖要读二进制、术语与定译表要跨三个文件，塞进 zod 会把 schema 写成脚本（#7 守卫 A/D/E 本来就是跨文件的）。**同一条规则只在一层实现**，两层都写就会漂移。

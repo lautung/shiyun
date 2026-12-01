@@ -178,7 +178,7 @@
 
 | 否掉 | 为什么 |
 |---|---|
-| `@resvg/resvg-js` | 原生 `.node`：lockfile 会把 `win32-x64` 写死，在 Linux 构建容器里 `npm ci` 缺包；Rollup 打包 `.node` 会直接报错 |
+| `@resvg/resvg-js` | 原生 `.node` 把构建绑死在一个平台：lockfile 写死该平台包，换一台机器 clone 后 `npm ci` 缺包；且 Rollup 打包 `.node` 会直接报错（构建在本机跑，见 [`toolchain.md`](./toolchain.md) §3，没有构建容器） |
 | `sharp` | 同为原生预编译；且 Cloudflare Workers 运行时明确不支持 |
 | `astro-og-canvas` | 版式固定（标题 / 描述 / 底图），做不了竖列汉字题与朱红，本文件的卡片它一张也出不来 |
 
@@ -285,5 +285,5 @@ Sitemap: https://shiyun.lautung.com/sitemap-index.xml
 
 **留给后面的**
 
-- **Astro 与 Node 版本锁定**：`@astrojs/sitemap` 的可用版本挂在 Node 引擎上（3.7.6 需 Node ≥ 22.22），而规格只写了「构建用 Astro」，大版本未锁。本票只写配置形态，版本另票（地图子票）。
+- **Astro 与 Node 版本锁定**：**已由 [`toolchain.md`](./toolchain.md) 销账**（Astro 7.4.13、Node ≥22.23.4、四层硬约束）。本文件的 `sitemap({ filter })` 与「不传 `i18n`」结论不变，只是现在有了版本前提：`@astrojs/sitemap@3.7.6` 跟着 Astro 7.4 走。
 - **第二语种上线**：§5.1 的「也不传 `i18n`」与 §4.2 的路径镜像会自动扩列，无需改本文件；`hreflang` 归 [`roadmap.md`](./roadmap.md) §7.3。

@@ -49,6 +49,7 @@
 | 内容文件无自域名字面量 | 0 | 扫 `poems/`、`poem-content/` 的 YAML | 改引用 `Astro.site` | #11 |
 | `metaDescription` ≤ 155 字符 | 0 超 | schema | 缩短 | #11 |
 | 方法页五节 id 齐、顺序固定 | 5/5 | schema（method-page §6） | 修内容 | #10 |
+| **工具链版本自检**：Node 满足 `engines`、实际安装的 `astro` 主版本 = 7、lockfile 存在且与 `package.json` 同步 | 0 违例 | `scripts/gates/content.mjs`（读 `process.version`、`node_modules/astro/package.json`、lockfile 根条目） | 按 [`toolchain.md`](./toolchain.md) §6：`npm ci` / 升 Node / `npm i` 重建 lockfile | #21 |
 
 ### B · 模板与渲染（对 `dist/` 断言）
 
@@ -193,6 +194,7 @@
 - **→ [#17 第二批语种](https://github.com/lautung/shiyun/issues/17)**：进入条件、顺序、成本与承诺边界已成文于 [`roadmap.md`](./roadmap.md)；新语种的**最小上线门槛**仍直接引用 §3 C 四条，且 §4 第 3 项的双签扩到该语种——不另立一套判据。本文件 §3 C / §3 D / §4 / §6 的语种中性措辞已按它的 §7.1 改过。
 - **→ #6 / #9 / #11 / #12 / #13**：§3 A/B/E 的行是从那些规格搬来的断言，**以规格为准**；规格改了，这里同步改，别让两份数字互相追。
 - **→ #20 深读跳转**：已成文于 [`no-script-policy.md`](./no-script-policy.md)——纯 CSS 锚点往返、首版 0 KB 脚本，§3 D / §3 E / §5 三处口径已按它改过。**脚本预算是上限不是配额**；任何新增脚本须过那份文件的准入三问并记账。
+- **→ #21 工具链版本**：已成文于 [`toolchain.md`](./toolchain.md)——Astro 7.4.13、Node ≥22.23.4、四层硬约束（`.npmrc` / `engines` / lockfile / 本条 §3 A 的版本自检）。版本事实（含 `engines` 只警告不拦这一点）以那份文件为准，本表只保留一行断言。
 
 ---
 
