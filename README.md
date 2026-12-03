@@ -76,10 +76,14 @@ npm run deploy         # 完整门禁后部署到 Cloudflare（需本机登录�
 
 ## 项目级技能
 
-技能来源于 [mattpocock/skills](https://github.com/mattpocock/skills)，通过官方 `skills` CLI 以**项目级**（`--copy`，非 `--global`）方式安装，安装位置为本项目的 `.workbuddy/skills/`，不会写入用户级目录，因此不影响其他项目。
+技能通过官方 `skills` CLI 以**项目级**（`--copy`，非 `--global`）方式安装，统一存放于本项目的 `.workbuddy/skills/`，不会写入用户级目录，因此不影响其他项目。
 
-- 技能数量：27 个（对应仓库 `.claude-plugin/plugin.json` 中的稳定技能集，不含 `in-progress` / `misc` 实验性技能）
+- 工程技能：27 个，来源于 [mattpocock/skills](https://github.com/mattpocock/skills)（稳定技能集，不含 `in-progress` / `misc` 实验性技能）
+- Stitch 设计技能：16 个，来源于 [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills)（`stitch-design`、`stitch-build`、`stitch-utilities` 三个插件包）
+- 技能总数：43 个
 - 版本锁定：`skills-lock.json`（记录来源仓库 commit 与内容哈希）
+
+> `skills` CLI 的 `codebuddy` 目标默认写入 `.codebuddy/skills/`；本仓库按约定将安装结果统一迁移到 `.workbuddy/skills/`，不保留第二套项目级副本。Stitch 技能依赖 Stitch MCP 服务，安装技能本身不会配置该服务或 API 密钥。
 
 ### 本项目只用项目级版本
 
