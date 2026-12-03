@@ -70,9 +70,9 @@ v7 默认按 JSX 规则剥掉行内元素之间的空格：`<span>hello</span><e
 
 成品里的「构建容器」一词必须落实，否则它会默默改写整张票的结论。
 
-- **事实**：手动部署是 `npm run deploy` → `gates` → `wrangler deploy`；自动部署由 GitHub Actions 在 `main` 上重跑 `npm run gates` 后再执行 `wrangler deploy`。两者上传的都是**先构建好的 `dist/`**。Workers Static Assets 在 Cloudflare 侧**没有 Node 在执行**——只发静态文件。
+- **事实**：手动部署是 `npm run deploy` → `gates` → `wrangler pages deploy dist`；自动部署由 GitHub Actions 在 `main` 上重跑 `npm run gates` 后再执行同一 Pages 部署命令。两者上传的都是**先构建好的 `dist/`**。Cloudflare Pages Direct Upload 在 Cloudflare 侧不执行 Node 构建，只分发静态文件。
 - **所以**：Node 版本约束本地与 CI 两处构建。CI 通过 `actions/setup-node` 读取 `.node-version`，仍受 `engines`、`.npmrc` 与部署前断言约束。
-- **不使用 Cloudflare Workers Builds**：构建与部署统一由 GitHub Actions 编排，避免两套流水线产生不同的版本、凭据和门禁行为。
+- **不使用 Cloudflare Pages Git 集成或 Workers Builds**：构建与部署统一由 GitHub Actions 编排，避免两套流水线产生不同的版本、凭据和门禁行为。
 - **连带修正**：[`site-delivery.md`](./site-delivery.md) §4.4 拒掉 `@resvg/resvg-js` 的理由原写着「在 Linux 构建容器里 `npm ci` 缺包」——那是同一份规格里另一处假想出来的容器。理由收窄为「原生 `.node` 让构建绑死平台（lockfile 写死平台包，换一台机器 clone 后 `npm ci` 缺包），且 Rollup 打包 `.node` 直接报错」，**结论不变**。
 
 ---

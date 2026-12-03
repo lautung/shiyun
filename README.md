@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-工程脚手架已落地：Astro 7 + Node 版本在 `npm i` 时硬失败，类型检查、测试、内容门禁与静态构建由 GitHub Actions 统一验证，`main` 合并后自动部署到 Cloudflare Workers Static Assets。页面只有一张占位页，真实内容与页面形态尚未开始建设。
+工程脚手架已落地：Astro 7 + Node 版本在 `npm i` 时硬失败，类型检查、测试、内容门禁与静态构建由 GitHub Actions 统一验证，`main` 合并后自动部署到 Cloudflare Pages（Direct Upload）。页面只有一张占位页，真实内容与页面形态尚未开始建设。
 
 ## 目录结构
 
@@ -28,7 +28,6 @@
 ├── package.json                # engines / packageManager / caret 依赖
 ├── package-lock.json           # 提交进仓库，确定性只由它提供
 ├── tsconfig.json               # Astro strict 类型配置
-├── wrangler.jsonc              # Cloudflare Workers Static Assets
 ├── .npmrc                      # engine-strict=true（engines 从警告变硬失败）
 ├── .node-version               # 提示用：Volta / nvm 自动切换
 ├── astro.config.mjs            # 显式 compressHTML: true
@@ -62,7 +61,7 @@ npm run deploy         # 完整门禁后部署到 Cloudflare（需本机登录�
 ## CI/CD 与分支保护
 
 - Pull Request 运行类型检查、测试与完整构建门禁；必需状态检查名为 `check`。
-- `main` 推送在检查通过后自动部署到 Cloudflare Workers Static Assets，部署任务使用 `production` 环境。
+- `main` 推送在检查通过后自动部署到 Cloudflare Pages（Direct Upload），Pages 项目名为 `shiyun`，生产分支为 `main`，部署任务使用 `production` 环境。
 - `main` 要求通过 PR 合并、状态检查通过、分支保持最新、至少 1 个审批；禁止强推与删除。管理员豁免审批，避免单人仓库无法合并自己的 PR。
 - 本地 `npm run deploy` 保留为手动部署通道。
 
@@ -70,10 +69,10 @@ npm run deploy         # 完整门禁后部署到 Cloudflare（需本机登录�
 
 | Secret | 用途 |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | 具备 Workers Static Assets 部署权限的 Cloudflare API Token |
+| `CLOUDFLARE_API_TOKEN` | 具备目标账户 **Cloudflare Pages → Edit** 权限的 API Token |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 账户 ID |
 
-Worker 名称在 `wrangler.jsonc` 中设为 `shiyun`，自定义域名可在 Cloudflare 侧配置后按需加入。
+首次部署会创建 Pages 项目 `shiyun`，默认访问 `<项目名>.pages.dev`；自定义域名可在 Cloudflare Pages 项目中按需绑定。
 
 ## 项目级技能
 

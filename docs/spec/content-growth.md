@@ -25,13 +25,13 @@
   "scripts": {
     "fonts": "node scripts/font-charset.mjs && npm run fonts:subset",
     "gates": "npm run gates:content && npm run build && npm run gates:render",
-    "deploy": "npm run gates && wrangler deploy"
+    "deploy": "npm run gates && wrangler pages deploy dist --project-name=shiyun --branch=main"
   }
 }
 ```
 
 - **不装 pre-commit hook**：会被绕过，且在 Windows 下易失同步（换行符、`.git/hooks` 不随仓库走）。
-- **GitHub Actions 复用本地命令**：PR 与推送运行 `npm run check`、`npm test`、`npm run gates` 和依赖安全审计；`main` 检查通过后由独立任务部署到 Cloudflare Workers Static Assets。本地仍是同一套门禁，不存在第二套规则。
+- **GitHub Actions 复用本地命令**：PR 与推送运行 `npm run check`、`npm test`、`npm run gates` 和依赖安全审计；`main` 检查通过后由独立任务部署到 Cloudflare Pages（Direct Upload）。本地仍是同一套门禁，不存在第二套规则。
 - **Lighthouse 等人工/重型测量不进入常规 PR 流水线**：保留在首版与改版节点（[`acceptance.md`](./acceptance.md) §2）。
 
 ---

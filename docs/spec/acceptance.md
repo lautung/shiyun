@@ -28,7 +28,7 @@
 门槛数字只有在固定环境下才可比，所以先锁测量方式：
 
 1. **Lighthouse**：mobile preset（Moto G Power 级 / Slow 4G），Lighthouse ≥ 12，`runs=3` 取**中位数**，并记三次方差（§5）。
-2. **被测对象是构建产物，不是 dev server**：`astro build` 后跑 `wrangler dev`（Workers + Static Assets，与线上同构、自动压缩）。不用 `astro dev`——HMR 注入与不压缩会让字节数失真。
+2. **被测对象是构建产物，不是 dev server**：`astro build` 后跑 `wrangler pages dev dist`（Cloudflare Pages 本地预览，与 Direct Upload 交付方式一致）。不用 `astro dev`——HMR 注入与不压缩会让字节数失真。
 3. **字节一律按 brotli 后计**：构建期脚本对 `dist/` 的 HTML / CSS / JS / 字体 / 图标逐个压缩后求和，得出**确定、可复现**的页面级字节数。Lighthouse 的 Transfer Size 只作交叉核对（§5）。理由：Lighthouse 的压缩取决于本地服务器配置，构建期自算是唯一不随环境漂的数字。
 
 ---

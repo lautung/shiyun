@@ -179,7 +179,7 @@
 | 否掉 | 为什么 |
 |---|---|
 | `@resvg/resvg-js` | 原生 `.node` 把构建绑死在一个平台：lockfile 写死该平台包，换一台机器 clone 后 `npm ci` 缺包；且 Rollup 打包 `.node` 会直接报错（构建在本机跑，见 [`toolchain.md`](./toolchain.md) §3，没有构建容器） |
-| `sharp` | 同为原生预编译；且 Cloudflare Workers 运行时明确不支持 |
+| `sharp` | 同为原生预编译；本站使用 Cloudflare Pages Direct Upload，构建期原生依赖还会增加跨平台安装风险 |
 | `astro-og-canvas` | 版式固定（标题 / 描述 / 底图），做不了竖列汉字题与朱红，本文件的卡片它一张也出不来 |
 
 - **字体只嵌出图需要的子集**：`assets/og/serif-cn-subset.ttf`（汉字按已发布诗题收集，首版 ≤ 80 字）与英文 `Source Serif 4` 的 ttf。**进仓库**——它是构建的输入，不是产物（#16 的口径：源字体不进仓库、构建输入同理要进，否则 clone 后不能构建）。
