@@ -117,6 +117,74 @@ test('lockfile 里的解析版本不满足声明范围时违例', () => {
   assert.deepEqual(codes(violations), ['lockfile-out-of-sync']);
 });
 
+test('caret 范围 ^0.9.12 不接受跨 minor 的 0.10.0', () => {
+  const lockfile = {
+    lockfileVersion: 3,
+    packages: {
+      '': {
+        dependencies: { astro: '^7.4.13' },
+        devDependencies: { '@astrojs/check': '^0.9.12' },
+      },
+      'node_modules/astro': { version: '7.4.13' },
+      'node_modules/@astrojs/check': { version: '0.10.0' },
+    },
+  };
+  const manifest = {
+    engines: { node: '>=22.23.4', npm: '>=10.8.2' },
+    dependencies: { astro: '^7.4.13' },
+    devDependencies: { '@astrojs/check': '^0.9.12' },
+  };
+  const violations = checkToolchain(greenInput({ manifest, lockfile }));
+
+  assert.deepEqual(codes(violations), ['lockfile-out-of-sync']);
+});
+
+test('caret 范围 ^0.0.3 只允许精确版本', () => {
+  const manifest = {
+    engines: { node: '>=22.23.4', npm: '>=10.8.2' },
+    dependencies: { astro: '^7.4.13' },
+    devDependencies: { example: '^0.0.3' },
+  };
+  const lockfileFor = (version) => ({
+    lockfileVersion: 3,
+    packages: {
+      '': {
+        dependencies: { astro: '^7.4.13' },
+        devDependencies: { example: '^0.0.3' },
+      },
+      'node_modules/astro': { version: '7.4.13' },
+      'node_modules/example': { version },
+    },
+  });
+
+  assert.deepEqual(
+    codes(checkToolchain(greenInput({ manifest, lockfile: lockfileFor('0.0.3') }))),
+    [],
+  );
+  assert.deepEqual(
+    codes(checkToolchain(greenInput({ manifest, lockfile: lockfileFor('0.0.4') }))),
+    ['lockfile-out-of-sync'],
+  );
+});
+
+test('engines.node 被删掉时违例，不跳过 Node 检查', () => {
+  const manifest = { dependencies: { astro: '^7.4.13' } };
+  const violations = checkToolchain(greenInput({ manifest }));
+
+  assert.deepEqual(codes(violations), ['node-range-unreadable']);
+});
+
+test('astro 直接依赖声明被删掉时违例，不跳过 Astro 检查', () => {
+  const manifest = {
+    engines: { node: '>=22.23.4', npm: '>=10.8.2' },
+    dependencies: {},
+  };
+  const lockfile = { lockfileVersion: 3, packages: { '': {} } };
+  const violations = checkToolchain(greenInput({ manifest, lockfile }));
+
+  assert.deepEqual(codes(violations), ['astro-not-declared']);
+});
+
 test('全绿时违例清单为空', () => {
   const violations = checkToolchain(greenInput());
 

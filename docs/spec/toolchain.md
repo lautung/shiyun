@@ -98,6 +98,8 @@ v7 默认按 JSX 规则剥掉行内元素之间的空格：`<span>hello</span><e
 
 失败信息必须给修法：`npm ci`（重装到 lockfile）／`npm i`（重建 lockfile 并提交）／升 Node。
 
+检查必须**失败闭合**：`engines.node` 或 `astro` 声明缺失、版本字符串或范围无法解析，都算违例，不跳过对应检查。caret 范围遵循通常语义：`^7.4.13` 允许同一主版本，`^0.9.12` 只允许 `0.9.x`，`^0.0.3` 只允许 `0.0.3`。
+
 ### 4.2 `engine-strict` 的代价，先记账
 
 `engine-strict=true` 是对**整棵依赖树**生效的，包括 devDependencies。若将来某个间接依赖声明了比我们更高的 `engines.node`，`npm i` 会**因为别人**而失败。

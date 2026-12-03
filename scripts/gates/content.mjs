@@ -44,7 +44,11 @@ function satisfiesRange(version, range) {
   const caret = /^\^\s*(\d+\.\d+\.\d+)$/.exec(range.trim());
   if (caret) {
     const floor = parseVersion(caret[1]);
-    return actual[0] === floor[0] && compareVersions(actual, floor) >= 0;
+    if (compareVersions(actual, floor) < 0) return false;
+    // caret 保留最左侧非零位：^7.4.13 → <8，^0.9.12 → <0.10，^0.0.3 → <0.0.4。
+    if (floor[0] > 0) return actual[0] === floor[0];
+    if (floor[1] > 0) return actual[0] === 0 && actual[1] === floor[1];
+    return actual[0] === 0 && actual[1] === 0 && actual[2] === floor[2];
   }
 
   const gte = /^>=\s*(\d+\.\d+\.\d+)$/.exec(range.trim());
@@ -56,8 +60,6 @@ function satisfiesRange(version, range) {
 }
 
 function checkNode(nodeVersion, range) {
-  if (!range) return [];
-
   const verdict = satisfiesRange(nodeVersion, range);
   if (verdict === true) return [];
 
@@ -84,7 +86,16 @@ function checkNode(nodeVersion, range) {
 
 function checkAstro(astroVersion, manifest) {
   const declared = manifest?.dependencies?.astro ?? manifest?.devDependencies?.astro;
-  if (!declared) return [];
+  if (!declared) {
+    return [
+      {
+        code: 'astro-not-declared',
+        requirement: 'package.json 的 dependencies 或 devDependencies 声明 astro',
+        actual: '读不到 astro 直接依赖声明',
+        fix: '把 astro 加回直接依赖，并与 lockfile 同步',
+      },
+    ];
+  }
 
   const installed = parseVersion(astroVersion);
   if (!installed) {
