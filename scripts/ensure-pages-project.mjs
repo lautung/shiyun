@@ -24,6 +24,9 @@ const existingBody = await readProject(existing);
 
 if (existing.ok) {
   console.log(`Cloudflare Pages 项目 ${projectName} 已存在，复用现有项目。`);
+  if (existingBody.result?.subdomain) {
+    console.log(`生产地址：https://${existingBody.result.subdomain}.pages.dev`);
+  }
 } else if (existing.status === 404) {
   const created = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/pages/projects`,
@@ -41,6 +44,9 @@ if (existing.ok) {
   }
 
   console.log(`已创建 Cloudflare Pages 项目 ${projectName}，生产分支 ${productionBranch}。`);
+  if (createdBody.result?.subdomain) {
+    console.log(`生产地址：https://${createdBody.result.subdomain}.pages.dev`);
+  }
 } else {
   console.error(`读取 Pages 项目失败：${JSON.stringify(existingBody.errors ?? existingBody)}`);
   process.exit(1);

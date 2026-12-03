@@ -72,7 +72,7 @@ npm run deploy         # 完整门禁后部署到 Cloudflare（需本机登录�
 | `CLOUDFLARE_API_TOKEN` | 具备目标账户 **Cloudflare Pages → Edit** 权限的 API Token |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 账户 ID |
 
-部署前会幂等检查并创建 Pages 项目 `shiyun`，默认访问 `<项目名>.pages.dev`；自定义域名可在 Cloudflare Pages 项目中按需绑定。
+部署前会幂等检查并创建 Pages 项目 `shiyun`。若 `<项目名>.pages.dev` 已被占用，Cloudflare 会自动追加后缀；准确地址以初始化脚本与部署日志输出为准，本项目当前为 `shiyun-4eq.pages.dev`。自定义域名可在 Cloudflare Pages 项目中按需绑定。
 
 ## 项目级技能
 
