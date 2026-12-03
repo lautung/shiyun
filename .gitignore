@@ -7,6 +7,7 @@ dist/
 build/
 .output/
 .astro/
+.dist-client-tmp/
 *.local
 
 # 环境变量与密钥

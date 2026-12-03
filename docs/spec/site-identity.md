@@ -2,7 +2,7 @@
 
 本文件定站点的**对外身份**：站名与锁形、hero 文案、域名与 base URL、`<title>` / meta description 模板、品牌与汉字和声调的关系。
 
-- **适用**：`astro.config.mjs` 的 `site`、`src/i18n/ui/en.yaml`、`src/layouts/Base.astro` 的 `<head>`、全部页面模板。
+- **适用**：`src/lib/site.ts` 的 `site`、`src/i18n/ui/en.yaml`、`pages/+Layout.tsx` 与 `pages/+Head.tsx` 的 `<head>`、全部页面模板。
 - **一句话立场**：**品牌名不承担获客**（读者搜的是诗人和诗题，不是站名），所以站名永远带着一句可读的描述出现，描述是身份的一部分，不是装饰。
 
 ---
@@ -71,7 +71,7 @@ Shiyun · Chinese Poems, Line by Line
 
 ### 单一真源
 
-- `astro.config.mjs` 的 `site` 是**唯一** base URL 来源；`Astro.site` 是唯一读取口。canonical / hreflang / OG `og:url` / sitemap / `_redirects` 的全部绝对地址由它派生。
+- `src/lib/site.ts` 的 `site` 是**唯一** base URL 来源；`siteUrl` 是唯一读取口。canonical / hreflang / OG `og:url` / sitemap / `_redirects` 的全部绝对地址由它派生。
 - 内容 YAML 里**不写绝对 URL**，不写死域名（校验规则 13）。`furtherReading` 是**站内引用**，写 `{ poem: <slug>, note? }`（#6），由路由拼路径；确需站外链接时写完整外链 URL，绝不写本站绝对地址。
 - 页面模板不得手写 `'https://shiyun.lautung.com'` 字面量。
 
@@ -132,7 +132,7 @@ Shiyun · Chinese Poems, Line by Line
 
 ## 6. 校验（并入 #6 / #7 的守卫）
 
-13. 内容文件出现自域名字面量（`shiyun.lautung.com` 或 `Astro.site` 的原值）→ **失败**。
+13. 内容文件出现自域名字面量（`shiyun.lautung.com` 或 `siteUrl` 的原值）→ **失败**。
 14. 单诗页 `metaDescription` 存在但 > 155 字符 → **失败**。
 15. `ui/en.yaml` 缺 `meta.*` 任一 key → **失败**（并入守卫 A 的 key 集合相等）。
 16. 构建产物中任一页面 `<title>` 不以 ` · Shiyun` 结尾 → **失败**（首页例外，匹配完整锁形）。
@@ -155,9 +155,9 @@ Shiyun · Chinese Poems, Line by Line
 
 实现会话照此落地即可：
 
-- `astro.config.mjs`：`site: 'https://shiyun.lautung.com'`。
+- `src/lib/site.ts`：`siteUrl = 'https://shiyun.lautung.com'`。
 - `src/config/site.ts`：导出 `SITE_LOCKUP`、`SITE_NAME`（`Shiyun`）、`SITE_TAGLINE`（`Chinese Poems, Line by Line`）三个常量；模板只引用常量，不写字面量。
-- `src/layouts/Base.astro`：`<title>` 按 §4 表格拼装；`og:site_name` 用 `SITE_NAME`；`og:url` / canonical 用 `Astro.site`。
+- `pages/+Layout.tsx` 与 `pages/+Head.tsx`：`<title>` 按 §4 表格拼装；`og:site_name` 用 `SITE_NAME`；`og:url` / canonical 用 `siteUrl`。
 - `src/i18n/ui/en.yaml`：`hero.title` / `hero.subtitle` / `meta.*`。
 - `#6` 的讲解 schema：新增可选 `metaDescription`。
 

@@ -2,7 +2,7 @@
 
 本文件定**谁可以用这个站的什么、怎么用、必须署谁的名**：代码与内容各自的许可、著作权人署名形态、页脚那行固定文案、字体 OFL 的合规义务、以及音频落地时的授权前置条件。译文怎么写的规则归 [`writing-spec.md`](./writing-spec.md)，页面怎么摆归各页规格，本文件只管授权。
 
-- **适用**：仓库根 `LICENSE` / `LICENSE-CONTENT`、`public/fonts/OFL.txt`、`src/layouts/Base.astro` 的页脚、`README.md`、`AGENTS.md`。
+- **适用**：仓库根 `LICENSE` / `LICENSE-CONTENT`、`public/fonts/OFL.txt`、`pages/+Layout.tsx` 的页脚、`README.md`、`AGENTS.md`。
 - **一句话立场**：**许可的作用是让想用的人不必来问，而不是让不想被用的人有据可依**——所以一律选「可商用、只要求署名与回链」的那一档，`NC` 不用。
 - **用词**：本文件的**内容**指自建英译、四类注释、拼音数据、方法页长文与站点文案；**原诗文本与诗题汉字属公有领域**，不受本站许可约束。
 
@@ -12,7 +12,7 @@
 
 | 对象 | 许可 | 权利人 | 页面上是否出现 |
 |---|---|---|---|
-| 仓库代码：Astro 站点、页面模板、构建脚本、`scripts/gates/` | **MIT** | © 2026 Shiyun contributors | 否，只写在 `LICENSE` 与 `README.md` |
+| 仓库代码：React/Vike 站点、页面模板、构建脚本、`scripts/gates/` | **MIT** | © 2026 Shiyun contributors | 否，只写在 `LICENSE` 与 `README.md` |
 | 自建英译、四类注释（`gloss` / `reading` / `allusion` / `image`）、拼音数据、方法页长文、站点文案 | **CC BY-SA 4.0** | © 2026 Shiyun contributors | **是**，页脚一行（§4） |
 | 原诗文本与诗题汉字（唐五代宋，20 首） | **公有领域** | 无 | 是，页脚说明一句 |
 | 字体 Noto Serif SC、Source Serif 4 | **SIL OFL 1.1** | Google / Adobe | 是，页脚点名 |
@@ -20,7 +20,7 @@
 
 代码选 MIT、内容选 CC BY-SA 4.0，两者**互不传染**：MIT 不因站点渲染 CC 内容而受影响，CC 也不因被 MIT 代码构建而受影响。
 
-- **MIT 的理由**：纯静态站源码没有防御价值。与仓库内两款字体（OFL）和 Astro 生态默认一致，fork 零摩擦；AGPL 只会让人在 fork 前多犹豫三秒然后放弃。
+- **MIT 的理由**：纯静态站源码没有防御价值。与仓库内两款字体（OFL）和 React/Vike 生态默认一致，fork 零摩擦；AGPL 只会让人在 fork 前多犹豫三秒然后放弃。
 - **CC BY-SA 4.0 的理由**：见 §2。
 
 ---
@@ -166,7 +166,7 @@ SIL OFL 1.1 的要求是硬的，与我们选什么内容许可无关：
 **站点**
 
 - `public/fonts/OFL.txt`（随产物发布）。
-- `src/layouts/Base.astro`：页脚一行按 §4 逐字实现，两枚链接与 `rel="license"`，窄屏断行规则按 §4。
+- `pages/+Layout.tsx`：页脚一行按 §4 逐字实现，两枚链接与 `rel="license"`，窄屏断行规则按 §4。
 - `public/robots.txt`：只放 `Allow: /` 与 `Sitemap:`，不写 AI 抓取 token、不写注释（[`site-delivery.md`](./site-delivery.md) §5.2）。
 
 **文档**

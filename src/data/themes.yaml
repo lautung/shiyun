@@ -1,0 +1,10 @@
+- { id: moon, zh: 月, en: Moon }
+- { id: wine, zh: 酒, en: Wine }
+- { id: parting, zh: 离别, en: Parting }
+- { id: landscape, zh: 山水, en: Landscape }
+- { id: frontier, zh: 边塞, en: Frontier }
+- { id: homesickness, zh: 思乡, en: Homesickness }
+- { id: seasons, zh: 时序, en: Seasons }
+- { id: history, zh: 咏史, en: History }
+- { id: longing, zh: 闺情, en: Longing }
+- { id: labor, zh: 农事, en: Labor }

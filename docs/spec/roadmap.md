@@ -139,7 +139,7 @@ GSC 没有「语言」维度，只有国家。用**国家代理口径**：
 
 ## 9 移交
 
-- **实现会话**：本文件不产生代码。落地时它只改三处配置——`astro.config.mjs` 的 `i18n.locales`、`src/i18n/ui/<lang>.yaml` 与 `src/i18n/terms/<lang>.yaml` 两份字典、`scripts/font-charset.mjs` 的字表参数（#2）。
+- **实现会话**：本文件不产生代码。落地时它只改三处配置——`src/lib/content.ts` 的 locale 发现逻辑、`src/i18n/ui/<lang>.yaml` 与 `src/i18n/terms/<lang>.yaml` 两份字典、`scripts/font-charset.mjs` 的字表参数（#2）。
 - **→ [`acceptance.md`](./acceptance.md)**：§7.1 三条是改门槛，改完 `acceptance.md` 不再出现「英语母语签」这类单语种措辞。
 - **→ [`content-growth.md`](./content-growth.md)**：§7.2 把「一份讲解」变成「N 份讲解」。
 - **→ [`writing-spec.md`](./writing-spec.md)**：§4 的译法与字数换算系数是新语种开工前必须先定的一件事。
