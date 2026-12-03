@@ -32,3 +32,6 @@ yarn-error.log*
 .cache/
 .temp/
 tmp/
+
+# Cloudflare Wrangler 本地状态
+.wrangler/

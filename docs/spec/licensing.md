@@ -160,7 +160,7 @@ SIL OFL 1.1 的要求是硬的，与我们选什么内容许可无关：
 **仓库根**
 
 - `LICENSE`：MIT 全文，版权行 `Copyright (c) 2026 Shiyun contributors`。
-- `LICENSE-CONTENT`：CC BY-SA 4.0 全文 ＋ 开头一段**覆盖范围说明**（哪几个目录归它：`poems/`、`poem-content/`、方法页正文；哪些不归它：原诗文本属公有领域、代码归 MIT、字体归 OFL）。
+- `LICENSE-CONTENT`：开头一段**覆盖范围说明**（哪几个目录归它：`poems/`、`poem-content/`、方法页正文；哪些不归它：原诗文本属公有领域、代码归 MIT、字体归 OFL），并链接 CC BY-SA 4.0 官方法律文本与许可摘要。
 - ⚠️ GitHub 的许可识别只认**一个** `LICENSE`，会把整个仓库标成 MIT。因此 `README.md` **必须**写清分工（§8 下一项），否则外人会以为译文也是 MIT。
 
 **站点**
@@ -171,8 +171,8 @@ SIL OFL 1.1 的要求是硬的，与我们选什么内容许可无关：
 
 **文档**
 
-- `README.md`「许可」小节：替换现有的「代码与内容许可待定」，用三行表格指向 `LICENSE` / `LICENSE-CONTENT` / `public/fonts/OFL.txt`。
-- `AGENTS.md`：把「许可待定」换成一句指向本文件（`docs/spec/licensing.md` 是许可的唯一真源）。
+- `README.md`「许可」小节：用三行表格指向 `LICENSE` / `LICENSE-CONTENT` / `public/fonts/OFL.txt`；前两份已创建，字体许可随字体资源落地。
+- `AGENTS.md`：指向本文件（`docs/spec/licensing.md` 是许可的唯一真源）。
 
 **给其他票的口径**
 

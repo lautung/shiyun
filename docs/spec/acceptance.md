@@ -13,7 +13,7 @@
 
 | 档 | 谁判 | 何时 | 失败后果 |
 |---|---|---|---|
-| **构建硬门** gate | 脚本（`npm run gates`） | 每次 `deploy` 前（本地串行，无 CI） | 不部署；PR 时不合并 |
+| **构建硬门** gate | 脚本（`npm run gates`） | PR / 推送的 GitHub Actions，以及每次 `deploy` 前 | 不部署；PR 时不合并 |
 | **首版人工门** sign-off | 人（用户或指定审校） | 首版发布前，一次 | 未齐不发 |
 | **记录项** record | 脚本或人 | 随每次构建 | 不拦，只入报告；越界进复核 |
 
@@ -189,7 +189,7 @@
 
 ## 8. 移交
 
-- **实现会话**：`scripts/gates/` 按 §3 分组——`content.mjs`（A ＋ schema 表达不了的跨文件几条）、`render.mjs`（B）、`i18n.mjs`（C）、`budget.mjs`（D）、`a11y.mjs`（E）、`seo.mjs`（F），用 `npm run gates` 串起来。**本地串行顺序** A→B→C→D→E→F：A/B/C 是纯文本扫描、秒级，先失败先修；Lighthouse 放最后，因为它最慢也最易抖。无 CI、无 pre-commit hook，唯一强制点是 `npm run deploy`（见 [`content-growth.md`](./content-growth.md) §1）。
+- **实现会话**：`scripts/gates/` 按 §3 分组——`content.mjs`（A ＋ schema 表达不了的跨文件几条）、`render.mjs`（B）、`i18n.mjs`（C）、`budget.mjs`（D）、`a11y.mjs`（E）、`seo.mjs`（F），用 `npm run gates` 串起来。**本地与 CI 串行顺序** A→B→C→D→E→F：A/B/C 是纯文本扫描、秒级，先失败先修；Lighthouse 放最后，因为它最慢也最易抖，常规 PR 流水线暂不运行。`main` 的必需检查为 `check`，通过后自动部署；无 pre-commit hook（见 [`content-growth.md`](./content-growth.md) §1）。
 - **→ #19 页面交付物**：已成文于 [`site-delivery.md`](./site-delivery.md)——`<head>` 清单、JSON-LD 实体、OG 卡片、sitemap 与 robots。§3 F 仍是断言，形态归它；本表只改写了一条阈值（§4 第 4 项的 warning 口径）。
 - **→ [#17 第二批语种](https://github.com/lautung/shiyun/issues/17)**：进入条件、顺序、成本与承诺边界已成文于 [`roadmap.md`](./roadmap.md)；新语种的**最小上线门槛**仍直接引用 §3 C 四条，且 §4 第 3 项的双签扩到该语种——不另立一套判据。本文件 §3 C / §3 D / §4 / §6 的语种中性措辞已按它的 §7.1 改过。
 - **→ #6 / #9 / #11 / #12 / #13**：§3 A/B/E 的行是从那些规格搬来的断言，**以规格为准**；规格改了，这里同步改，别让两份数字互相追。

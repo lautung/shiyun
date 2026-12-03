@@ -4,7 +4,7 @@
 
 - **适用**：一次性搭好，之后每加一首诗照走。
 - **一句话立场**：**加一首诗不该改代码，但必须经过三道检查**——结构（schema）、跨文件（脚本）、成品（dist 断言）。三道的分工按「谁能最快报错」切，不按「哪个文件放得下」切。
-- **前提**：仓库无 CI、无 pre-commit hook、无内容后台。YAML 手改是唯一入口。
+- **前提**：GitHub Actions 在 PR 与 `main` 推送时运行同一套本地门禁，`main` 检查通过后自动部署；无 pre-commit hook、无内容后台。YAML 手改是唯一入口。
 
 ---
 
@@ -31,8 +31,8 @@
 ```
 
 - **不装 pre-commit hook**：会被绕过，且在 Windows 下易失同步（换行符、`.git/hooks` 不随仓库走）。
-- **不引入 GitHub Actions**：`deploy` 是唯一有后果的动作，门装在那里最省心；Lighthouse 类指标本来就只能在本地稳定跑（[`acceptance.md`](./acceptance.md) §2）。
-- 因此 `acceptance.md` 里的「CI」按**本地串行编排**理解，不是远端流水线。
+- **GitHub Actions 复用本地命令**：PR 与推送运行 `npm run check`、`npm test`、`npm run gates` 和依赖安全审计；`main` 检查通过后由独立任务部署到 Cloudflare Workers Static Assets。本地仍是同一套门禁，不存在第二套规则。
+- **Lighthouse 等人工/重型测量不进入常规 PR 流水线**：保留在首版与改版节点（[`acceptance.md`](./acceptance.md) §2）。
 
 ---
 
@@ -119,7 +119,7 @@
 
 - **不做内容后台 / CMS**：20–50 首规模，YAML 手改 + schema 报错已经比任何后台快。
 - **不做自动翻译、不做自动注生成**：注释是编辑产品不是数据（#5 的结论），机器算词义范围算不出「月」照亮的是什么。
-- **不做 pre-commit hook、不引入 GitHub Actions**：见 §1。
+- **不做 pre-commit hook**：见 §1；GitHub Actions 只编排既有命令，不另立内容规则。
 - **不做「校验可跳过」的开关**：`gates` 没有 `--force`。真需要绕过时，改规格，别加参数。
 - **不在加诗流程里重跑 Lighthouse**：性能是布局与字体的事，加一首诗不改布局；它留在首版与改版节点。
 

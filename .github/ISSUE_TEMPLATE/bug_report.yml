@@ -1,0 +1,43 @@
+name: 问题报告
+description: 报告可复现的站点、构建或内容错误
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 安全漏洞请勿提交到公开 Issue，请遵循 SECURITY.md 使用私密漏洞报告。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么，期望发生什么？
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 执行 ...
+        2. 打开 ...
+        3. 观察到 ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      description: 操作系统、Node.js、npm、浏览器及版本
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 请移除令牌、邮箱等敏感信息。
+      render: shell
+  - type: textarea
+    id: scope
+    attributes:
+      label: 影响范围
+      description: 是否阻塞构建、部署或特定页面？

@@ -4,7 +4,7 @@
 
 - **适用**：`package.json`、`.npmrc`、`.node-version`、`package-lock.json`、`astro.config.mjs` 的 `compressHTML`、`scripts/gates/content.mjs` 的版本断言。
 - **来源**：决策票 [#21](https://github.com/lautung/shiyun/issues/21)，两轮 grilling 逐条采纳。版本事实核于 2026-12-01（`npm view` 实测，非记忆）。
-- **一句话立场**：**版本不是文档里的建议，是 `npm i` 会失败的四道门**——没有 CI 的仓库，只能靠「装的时候就炸」代替流水线。
+- **一句话立场**：**版本不是文档里的建议，是 `npm i` 会失败的四道门**——本地安装先拦一次，CI 再用相同命令复验，部署前还有最后一道断言。
 
 ---
 
@@ -66,13 +66,13 @@ v7 默认按 JSX 规则剥掉行内元素之间的空格：`<span>hello</span><e
 
 ---
 
-## 3 构建在哪跑：本地，没有构建容器
+## 3 构建在哪跑：本地与 GitHub Actions，不使用 Cloudflare 构建
 
 成品里的「构建容器」一词必须落实，否则它会默默改写整张票的结论。
 
-- **事实**：部署是 `npm run deploy` → `gates` → `wrangler deploy`，wrangler 上传的是**本机构建好的 `dist/`**。Workers Static Assets 在 Cloudflare 侧**没有 Node 在执行**——只发静态文件。
-- **所以**：Node 版本只影响**构建**，而构建发生在**本机**（或任何 clone 了仓库的机器）。**不存在「构建容器的 Node 不受本机约束」这回事**。
-- **唯一会让它成真的做法**是接 Workers Builds（Git 集成，在 Cloudflare 的容器里跑 `npm run build`，Node 版本靠 `NODE_VERSION` 环境变量或 `.node-version`）。**本版不做**：无 CI 是 [`content-growth.md`](./content-growth.md) §1 的既定立场，接 Workers Builds 等于把 CI 从后门装回来，且会让「部署前必炸」变成「推送后才知道」。
+- **事实**：手动部署是 `npm run deploy` → `gates` → `wrangler deploy`；自动部署由 GitHub Actions 在 `main` 上重跑 `npm run gates` 后再执行 `wrangler deploy`。两者上传的都是**先构建好的 `dist/`**。Workers Static Assets 在 Cloudflare 侧**没有 Node 在执行**——只发静态文件。
+- **所以**：Node 版本约束本地与 CI 两处构建。CI 通过 `actions/setup-node` 读取 `.node-version`，仍受 `engines`、`.npmrc` 与部署前断言约束。
+- **不使用 Cloudflare Workers Builds**：构建与部署统一由 GitHub Actions 编排，避免两套流水线产生不同的版本、凭据和门禁行为。
 - **连带修正**：[`site-delivery.md`](./site-delivery.md) §4.4 拒掉 `@resvg/resvg-js` 的理由原写着「在 Linux 构建容器里 `npm ci` 缺包」——那是同一份规格里另一处假想出来的容器。理由收窄为「原生 `.node` 让构建绑死平台（lockfile 写死平台包，换一台机器 clone 后 `npm ci` 缺包），且 Rollup 打包 `.node` 直接报错」，**结论不变**。
 
 ---
@@ -84,7 +84,7 @@ v7 默认按 JSX 规则剥掉行内元素之间的空格：`<span>hello</span><e
 | **1. 让引擎真的生效** | 仓库根 `.npmrc` → `engine-strict=true` | 把 `engines` 从警告变成**硬失败** | `package.json` 的 `engines` 默认**只警告不拦**，`npm i` 照装，一路装到 `astro build` 才炸 |
 | **2. 声明地板** | `package.json` → `engines`（node ＋ npm）＋ `packageManager` | 说清「什么环境算合格」 | 没有可执行的合格定义；`packageManager` 顺带让 corepack 能复现 npm 大版本 |
 | **3. 锁住解析结果** | `package-lock.json`（提交进仓库） | 让同一份 lockfile 装出同一棵依赖树 | caret 范围下 `npm i` 每次可能装到不同 minor；**确定性只由 lockfile 提供** |
-| **4. 部署前断言** | `scripts/gates/content.mjs` → 一条版本自检 | 在唯一强制点（`npm run deploy`）再验一次 | 前三层都能被绕过（`--force`、删 `.npmrc`、手改 lockfile）；这是最后一道 |
+| **4. 部署前断言** | `scripts/gates/content.mjs` → 一条版本自检 | 在本地 `npm run deploy` 与 CI 部署任务中各验一次 | 前三层都能被绕过（`--force`、删 `.npmrc`、手改 lockfile）；这是最后一道 |
 | （提示，非约束） | `.node-version`（＋ 可选的 `volta` 字段） | 让 Volta/nvm 自动切到正确版本 | 只影响手感，不影响正确性 |
 
 ### 4.1 第 4 层具体断言什么
@@ -112,7 +112,7 @@ v7 默认按 JSX 规则剥掉行内元素之间的空格：`<span>hello</span><e
 - **直接依赖一律 caret**（`"astro": "^7.4.13"`），**确定性交给 lockfile**。精确钉住（`"7.4.13"`）会挡住 7.5 的安全补丁——而「补丁跟着走」正是选 7 的主要理由。
 - **新增依赖必须同一个 commit 带上 lockfile**。这是 [`content-growth.md`](./content-growth.md) §5「一次提交即可构建」的前提：clone 后 `npm ci` 必须成功。
 - **`@astrojs/*` 与 `astro` 同 commit 升级**（`npx @astrojs/upgrade`）。官方集成不声明 `peerDependencies`，**npm 不会拦版本不匹配**，装错了只会到构建时炸——所以升级动作必须成对出现，不能只升一边。
-- **不引入版本自动化的机器人**。无 CI 的仓库里，自动 PR 等于没人验的改动；升级是一次显式的人的动作，跟着 §4 第 4 层走。
+- **版本更新由 Dependabot 提 PR，人工审核后合并**。CI 会重跑版本断言、测试与构建；不接受无人验证的直接升级，升级跟着 §4 第 4 层走。
 
 ---
 

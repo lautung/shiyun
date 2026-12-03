@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-工具链骨架已落地：Astro 7 + Node 版本在 `npm i` 时硬失败，`npm run gates:content` 在部署前再验一次；页面只有一张占位页，真实内容与页面形态尚未开始建设。
+工程脚手架已落地：Astro 7 + Node 版本在 `npm i` 时硬失败，类型检查、测试、内容门禁与静态构建由 GitHub Actions 统一验证，`main` 合并后自动部署到 Cloudflare Workers Static Assets。页面只有一张占位页，真实内容与页面形态尚未开始建设。
 
 ## 目录结构
 
@@ -23,15 +23,23 @@
 ├── src/
 │   └── pages/
 │       └── index.astro         # 占位页，只为让 build 有东西可构建
+├── .github/                    # Actions、Issue / PR 模板、Dependabot
 ├── skills-lock.json            # 技能来源与版本锁定，便于复现与更新
 ├── package.json                # engines / packageManager / caret 依赖
 ├── package-lock.json           # 提交进仓库，确定性只由它提供
+├── tsconfig.json               # Astro strict 类型配置
+├── wrangler.jsonc              # Cloudflare Workers Static Assets
 ├── .npmrc                      # engine-strict=true（engines 从警告变硬失败）
 ├── .node-version               # 提示用：Volta / nvm 自动切换
 ├── astro.config.mjs            # 显式 compressHTML: true
 ├── .gitattributes              # 统一 LF 换行、二进制标记
 ├── .editorconfig               # 编码 / 缩进约定
 ├── .gitignore
+├── CONTRIBUTING.md             # 贡献流程与验证要求
+├── CODE_OF_CONDUCT.md          # Contributor Covenant 2.1
+├── SECURITY.md                 # 私密漏洞报告政策
+├── LICENSE                     # 代码 MIT
+├── LICENSE-CONTENT             # 自建内容 CC BY-SA 4.0
 ├── AGENTS.md                   # 面向 AI 协作的项目约定
 └── README.md
 ```
@@ -43,11 +51,29 @@ npm ci                 # 按 lockfile 装依赖（复现用；npm i 只用于重
 npm run dev            # 开发服务器
 npm run build          # 构建到 dist/（纯静态，可直接托管）
 npm run preview        # 预览构建产物
-npm run gates          # 版本自检 + 构建（部署前必过）
-npm test               # node --test，跑版本自检的断言
+npm run check          # Astro / TypeScript 类型检查
+npm run gates          # 版本与内容自检 + 构建（部署前必过）
+npm test               # node --test，跑门禁脚本的断言
+npm run deploy         # 完整门禁后部署到 Cloudflare（需本机登录）
 ```
 
 版本不对时**装不上依赖**（`.npmrc` 的 `engine-strict=true`），装上了也有 `npm run gates` 兜底。地板值与推导见 [`docs/spec/toolchain.md`](docs/spec/toolchain.md)。
+
+## CI/CD 与分支保护
+
+- Pull Request 运行类型检查、测试与完整构建门禁；必需状态检查名为 `check`。
+- `main` 推送在检查通过后自动部署到 Cloudflare Workers Static Assets，部署任务使用 `production` 环境。
+- `main` 要求通过 PR 合并、状态检查通过、分支保持最新、至少 1 个审批；禁止强推与删除。管理员豁免审批，避免单人仓库无法合并自己的 PR。
+- 本地 `npm run deploy` 保留为手动部署通道。
+
+首次配置自动部署时，在 GitHub 仓库的 Settings → Secrets and variables → Actions 中新增：
+
+| Secret | 用途 |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | 具备 Workers Static Assets 部署权限的 Cloudflare API Token |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 账户 ID |
+
+Worker 名称在 `wrangler.jsonc` 中设为 `shiyun`，自定义域名可在 Cloudflare 侧配置后按需加入。
 
 ## 项目级技能
 
@@ -97,4 +123,4 @@ npx skills@latest add mattpocock/skills --copy -a codebuddy
 
 裁判依据、页脚固定文案与音频授权前置条件见 [`docs/spec/licensing.md`](docs/spec/licensing.md)——它是许可的唯一真源。
 
-> 三份许可文件随站点实现一并落地：规格已定，文件尚未创建。
+代码与自建内容的两份仓库许可已创建；字体许可 `public/fonts/OFL.txt` 随字体资源落地时发布。
