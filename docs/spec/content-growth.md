@@ -25,7 +25,7 @@
   "scripts": {
     "fonts": "node scripts/font-charset.mjs && npm run fonts:subset",
     "gates": "npm run gates:content && npm run build && npm run gates:render",
-    "deploy": "npm run gates && wrangler pages deploy dist --project-name=shiyun --branch=main"
+    "deploy": "npm run gates && npm run pages:ensure && wrangler pages deploy dist --project-name=shiyun --branch=main"
   }
 }
 ```

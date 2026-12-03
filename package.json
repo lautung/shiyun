@@ -17,7 +17,8 @@
     "test": "node --test",
     "gates:content": "node scripts/gates/content.mjs",
     "gates": "npm run gates:content && npm run build",
-    "deploy": "npm run gates && wrangler pages deploy dist --project-name=shiyun --branch=main"
+    "pages:ensure": "node scripts/ensure-pages-project.mjs",
+    "deploy": "npm run gates && npm run pages:ensure && wrangler pages deploy dist --project-name=shiyun --branch=main"
   },
   "dependencies": {
     "astro": "^7.4.13"
