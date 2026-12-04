@@ -17,10 +17,11 @@
 | React ／ react-dom | **^19.3.1** | `dependencies` |
 | Vite | **^8.4.1** | `devDependencies.vite` |
 | Tailwind CSS ／ `@tailwindcss/vite` | **^4.3.5** | `devDependencies` |
-| TypeScript | **^5.9.3** | `devDependencies.typescript` |
+| TypeScript | **^7.0.2** | `devDependencies.typescript` |
 
 - 取**所有直接依赖与已安装依赖引擎要求中的最高地板**。若新增依赖抬高 Node 或 npm 下限，同一次变更必须更新本表、`engines`、`.node-version` 与门禁预期，不能只在文档里写「建议升级」。
 - 直接依赖使用 caret；精确解析结果只由已提交的 `package-lock.json` 提供。Vike 仍是 `0.x`，`^0.4.271` 只允许 `0.4.x`，不得把主版本为 0 误当成可跨 minor 升级。
+- TypeScript 7 默认开启 `noUncheckedSideEffectImports`，副作用导入（如 `import '../styles/site.css'`）必须能解析到模块声明，否则报 `TS2882`。样式由 Vite 处理，因此 `tsconfig.json` 的 `types` 必须包含 `vite/client`（它提供 `declare module '*.css'`）。新增其他由打包器处理的资源类型时，同样要补对应声明，**不要**用关闭该选项来换绿。
 - YAML 仍是内容源；Stitch 只提供设计与 token，不是内容存储或运行时依赖。
 
 ## 2 渲染与构建模式
@@ -91,6 +92,7 @@ npm run deploy         # 完整门禁后 Direct Upload
 | 产物出现客户端脚本 | 产物门禁 | 删除脚本与水合；确需交互时先改零 JS 政策与 ADR |
 | `dist/` 只有 `client/` 子目录 | 构建／规范化步骤 | 修复 `normalize-dist.mjs`，确保最终输入是规范化后的 `dist/` |
 | 类型检查失败 | `npm run check` | 修 TypeScript／React 类型，不降低 `strict` 来换绿 |
+| 类型检查报 `TS2882` 副作用导入找不到声明 | `npm run check` | 在 `tsconfig.json` 的 `types` 补 `vite/client`，或为该资源类型补 `declare module`；不要关掉 `noUncheckedSideEffectImports` |
 
 ## 7 什么时候重估
 

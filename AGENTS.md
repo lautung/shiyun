@@ -8,7 +8,7 @@
 
 ## 约定
 
-- 工具链地板：Node ≥ 22.23.4、npm ≥ 10.8.2、Vike ^0.4.271、vike-react ^0.6.33、React ^19.3.1、Vite ^8.4.1、Tailwind CSS ^4.3.5、TypeScript ^5.9.3。由 `.npmrc` 的 `engine-strict`（装的时候就失败）与 `npm run gates:content`（部署前再验）双拦；完整约束见 [`docs/spec/toolchain.md`](docs/spec/toolchain.md)，改版本先改那份。
+- 工具链地板：Node ≥ 22.23.4、npm ≥ 10.8.2、Vike ^0.4.271、vike-react ^0.6.33、React ^19.3.1、Vite ^8.4.1、Tailwind CSS ^4.3.5、TypeScript ^7.0.2。由 `.npmrc` 的 `engine-strict`（装的时候就失败）与 `npm run gates:content`（部署前再验）双拦；完整约束见 [`docs/spec/toolchain.md`](docs/spec/toolchain.md)，改版本先改那份。
 - 文本文件一律 UTF-8 + LF（由 `.gitattributes`、`.editorconfig` 保证）。
 - 中文文案使用中文全角标点；代码、配置、路径中使用 ASCII 直引号。
 - 提交信息使用中文，格式：`<类型>: <简述>`，类型取 `feat` / `fix` / `docs` / `chore` / `refactor`。
