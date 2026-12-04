@@ -69,7 +69,7 @@ if (scriptFiles.length > 0) {
 
 for (const htmlPath of htmlFiles) {
   const html = readFileSync(htmlPath, 'utf8');
-  const relativePath = htmlPath.slice(dist.length + 1);
+  const relativePath = htmlPath.slice(dist.length + 1).replaceAll('\\', '/');
 
   const scripts = [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/gi)];
   for (const script of scripts) {
@@ -79,8 +79,15 @@ for (const htmlPath of htmlFiles) {
   }
 
   const titles = [...html.matchAll(/<title>([\s\S]*?)<\/title>/gi)];
-  if (titles.length !== 1 || !titles[0][1].trim().endsWith(' · Shiyun')) {
-    violations.push({ file: relativePath, message: '<title> 必须唯一且以「 · Shiyun」结尾' });
+  const titleText = titles.length === 1 ? titles[0][1].trim() : '';
+  const isHome = relativePath === 'en/index.html';
+  const validTitle = isHome
+    ? titleText === 'Shiyun · Chinese Poems, Line by Line'
+    : titleText.endsWith(' · Shiyun');
+  if (titles.length !== 1 || !validTitle) {
+    violations.push({ file: relativePath, message: isHome
+      ? '<title> 必须唯一且命中首页完整锁形'
+      : '<title> 必须唯一且以「 · Shiyun」结尾' });
   }
 
   const canonicals = [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)];

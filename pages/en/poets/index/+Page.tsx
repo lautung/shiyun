@@ -1,4 +1,6 @@
-import { SectionPlaceholder } from '../../../../src/components/SectionPlaceholder';
+import { PageIntro } from '../../../../src/components/PageIntro';
+import { PoetIndex } from '../../../../src/components/PoetIndex';
+import { previewPoems, previewUi } from '../../../../src/data/ui-preview';
 
 export { Page };
 
@@ -8,15 +10,13 @@ interface PageProps {
 
 function Page(_props: PageProps) {
   return (
-    <SectionPlaceholder
-      title="Poets"
-      lede="Poet biographies and the historical context for each collection will appear here."
-    >
-      <p>
-        <a className="text-link" href="/en/">
-          Back to the homepage →
-        </a>
-      </p>
-    </SectionPlaceholder>
+    <main id="main" className="site-container">
+      <PageIntro title={previewUi.poets.title} description={previewUi.poets.description}>
+        <p className="mt-4 font-sans text-sm text-muted-ink">{previewUi.poets.previewNote}</p>
+      </PageIntro>
+      <div className="reading-column">
+        <PoetIndex poems={previewPoems} />
+      </div>
+    </main>
   );
 }

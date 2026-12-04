@@ -10,6 +10,7 @@ export function Head() {
   return (
     <>
       <meta name="robots" content={isNotFound ? 'noindex, follow' : 'index, follow'} />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       <link rel="canonical" href={canonical} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={siteName} />

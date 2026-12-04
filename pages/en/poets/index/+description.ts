@@ -1,1 +1,3 @@
-export const description = 'Meet the poets behind the Shiyun collection.';
+import { previewUi } from '../../../../src/data/ui-preview';
+
+export const description = previewUi.poets.description;

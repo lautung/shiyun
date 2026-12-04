@@ -1,1 +1,1 @@
-export const title = 'Page not found · Shiyun';
+export const title = 'Not Found · Shiyun';

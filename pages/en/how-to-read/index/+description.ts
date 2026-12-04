@@ -1,1 +1,3 @@
-export const description = 'Learn how Shiyun aligns original Chinese, pinyin, translation, and notes.';
+import { previewUi } from '../../../../src/data/ui-preview';
+
+export const description = previewUi.method.intro;

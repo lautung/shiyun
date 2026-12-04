@@ -1,1 +1,3 @@
-export const description = 'All classical Chinese poems in the Shiyun learning sequence.';
+import { previewUi } from '../../../../src/data/ui-preview';
+
+export const description = previewUi.poems.description;

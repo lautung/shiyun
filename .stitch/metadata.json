@@ -1,0 +1,33 @@
+{
+  "projectId": "5464079865056696425",
+  "title": "Shiyun - Chinese Poems, Line by Line",
+  "deviceType": "DESKTOP",
+  "lastSyncTime": "2026-12-04T02:43:07+08:00",
+  "designSystem": {
+    "assetId": "2fa4dca254a3444fbfcfda1306ea308b",
+    "displayName": "Shiyun",
+    "source": ".stitch/DESIGN.md"
+  },
+  "screens": {
+    "home-desktop": {
+      "id": "4448c12919a1455bbf4a5dad2da4099b",
+      "sourceScreen": "projects/5464079865056696425/screens/4448c12919a1455bbf4a5dad2da4099b",
+      "title": "Shiyun — Homepage",
+      "deviceType": "DESKTOP",
+      "width": 2560,
+      "height": 2144,
+      "html": ".stitch/designs/home-desktop.html",
+      "screenshot": ".stitch/designs/home-desktop.png"
+    },
+    "home-mobile": {
+      "id": "7807664c06e94600b1c853e5c0359635",
+      "sourceScreen": "projects/5464079865056696425/screens/7807664c06e94600b1c853e5c0359635",
+      "title": "Shiyun — Mobile Homepage",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 2748,
+      "html": ".stitch/designs/home-mobile.html",
+      "screenshot": ".stitch/designs/home-mobile.png"
+    }
+  }
+}

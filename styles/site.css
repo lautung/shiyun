@@ -1,149 +1,205 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
-  --paper: #f4efe4;
-  --paper-deep: #ebe3d3;
-  --ink: #1b1917;
-  --ink-soft: #5f5951;
-  --rule: rgba(27, 25, 23, 0.14);
-  --cinnabar: #a3352a;
-  --font-serif: "Noto Serif SC", "Source Serif 4", Georgia, serif;
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+@theme {
+  --color-paper: #f7f3ea;
+  --color-paper-surface: #fffcf6;
+  --color-ink: #1b1917;
+  --color-muted-ink: #5f5951;
+  --color-rule: rgba(27, 25, 23, 0.14);
+  --color-cinnabar: #a3352a;
+
+  --font-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
+  --font-sans: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 0.125rem;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+
+  a:hover {
+    color: var(--color-cinnabar);
+  }
+
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-cinnabar);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: rgba(163, 53, 42, 0.15);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
-html {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-serif);
-  line-height: 1.65;
-  text-rendering: optimizeLegibility;
+@layer components {
+  .site-container {
+    width: min(100% - 2.5rem, 52rem);
+    margin-inline: auto;
+  }
+
+  .reading-column {
+    width: min(100%, 46rem);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 50;
+    background: var(--color-paper);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+  }
+
+  .poem-row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .poem-row:first-child {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .poem-row__number {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+    color: var(--color-muted-ink);
+  }
+
+  .poem-row__number--first {
+    color: var(--color-cinnabar);
+  }
+
+  .poem-row__titles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.625rem;
+    row-gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .poem-row__title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: color 160ms ease;
+  }
+
+  .poem-row:hover .poem-row__title {
+    color: var(--color-cinnabar);
+  }
+
+  .poem-row__title-zh {
+    color: var(--color-muted-ink);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .poem-row__poet {
+    grid-column: 2;
+    color: var(--color-muted-ink);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .poem-row__level {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    color: var(--color-muted-ink);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+  }
+
+  .method-sample {
+    border-left: 2px solid var(--color-cinnabar);
+    padding-left: 1.25rem;
+  }
+
+  .method-sample__zh {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.9;
+    letter-spacing: 0.04em;
+  }
+
+  .method-sample__en {
+    color: var(--color-muted-ink);
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-}
+@media (min-width: 768px) {
+  .site-container {
+    width: min(100% - 4rem, 52rem);
+  }
 
-a {
-  color: inherit;
-  text-underline-offset: 0.18em;
-}
+  .poem-row {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 9rem 2.5rem;
+    column-gap: 1rem;
+  }
 
-a:hover {
-  color: var(--cinnabar);
-}
+  .poem-row__poet {
+    grid-column: auto;
+  }
 
-a:focus-visible {
-  outline: 2px solid var(--cinnabar);
-  outline-offset: 4px;
-}
-
-.site-shell {
-  min-height: 100vh;
-}
-
-.site-main {
-  width: min(100% - 2.5rem, 52rem);
-  margin: 0 auto;
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-}
-
-.skip-link:focus {
-  left: 1rem;
-  top: 1rem;
-  z-index: 10;
-  background: var(--paper);
-  padding: 0.5rem 0.75rem;
-}
-
-.site-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.5rem 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.brand {
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-decoration: none;
-}
-
-.site-header nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-}
-
-.hero {
-  padding: clamp(4rem, 12vw, 8rem) 0 3rem;
-}
-
-.eyebrow {
-  margin: 0 0 1rem;
-  color: var(--cinnabar);
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-h1 {
-  max-width: 14ch;
-  margin: 0;
-  font-size: clamp(2.4rem, 7vw, 4.8rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
-}
-
-.lede {
-  max-width: 38rem;
-  margin: 1.5rem 0;
-  color: var(--ink-soft);
-  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
-}
-
-.text-link {
-  text-decoration-thickness: 1px;
-}
-
-.status-panel {
-  padding: 1.5rem 0 4rem;
-  border-top: 1px solid var(--rule);
-}
-
-.status-panel h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.1rem;
-}
-
-.status-panel p {
-  max-width: 40rem;
-  color: var(--ink-soft);
-}
-
-@media (max-width: 560px) {
-  .site-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.75rem;
+  .poem-row__level {
+    grid-column: auto;
+    grid-row: auto;
   }
 }

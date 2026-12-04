@@ -1,1 +1,3 @@
-export const title = 'All poems · Shiyun';
+import { previewUi } from '../../../../src/data/ui-preview';
+
+export const title = `${previewUi.poems.title} · Shiyun`;
