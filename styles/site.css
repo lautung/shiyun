@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f3ea;
+  --color-paper-surface: #fffcf6;
+  --color-ink: #1b1917;
+  --color-muted-ink: #5f5951;
+  --color-rule: rgba(27, 25, 23, 0.14);
+  --color-cinnabar: #a3352a;
+
+  --font-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
+  --font-sans: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 0.125rem;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+
+  a:hover {
+    color: var(--color-cinnabar);
+  }
+
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-cinnabar);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: rgba(163, 53, 42, 0.15);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .site-container {
+    width: min(100% - 2.5rem, 52rem);
+    margin-inline: auto;
+  }
+
+  .reading-column {
+    width: min(100%, 46rem);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 50;
+    background: var(--color-paper);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+  }
+
+  .poem-row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .poem-row:first-child {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .poem-row__number {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+    color: var(--color-muted-ink);
+  }
+
+  .poem-row__number--first {
+    color: var(--color-cinnabar);
+  }
+
+  .poem-row__titles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.625rem;
+    row-gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .poem-row__title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: color 160ms ease;
+  }
+
+  .poem-row:hover .poem-row__title {
+    color: var(--color-cinnabar);
+  }
+
+  .poem-row__title-zh {
+    color: var(--color-muted-ink);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .poem-row__poet {
+    grid-column: 2;
+    color: var(--color-muted-ink);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .poem-row__level {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    color: var(--color-muted-ink);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+  }
+
+  .method-sample {
+    border-left: 2px solid var(--color-cinnabar);
+    padding-left: 1.25rem;
+  }
+
+  .method-sample__zh {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.9;
+    letter-spacing: 0.04em;
+  }
+
+  .method-sample__en {
+    color: var(--color-muted-ink);
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-container {
+    width: min(100% - 4rem, 52rem);
+  }
+
+  .poem-row {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 9rem 2.5rem;
+    column-gap: 1rem;
+  }
+
+  .poem-row__poet {
+    grid-column: auto;
+  }
+
+  .poem-row__level {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

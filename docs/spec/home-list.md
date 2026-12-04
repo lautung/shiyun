@@ -2,7 +2,7 @@
 
 本文件定**首页怎么把读者送进第一首诗**，以及**诗单页 20 首怎么排**：分带、行内放什么、多少屏、有没有搜索。
 
-- **适用**：`src/pages/[locale]/index.astro`、`src/pages/[locale]/poems/index.astro`、`PoemRow` 与 `LevelBand` 组件。
+- **适用**：`pages/[locale]/index/+Page.tsx`、`pages/[locale]/poems/index/+Page.tsx`、`PoemRow` 与 `LevelBand` 组件。
 - **一句话立场**：**首页不摆诗、不摆卡片——它只做一件事：让第一首诗在第一屏的第一行可点。**
 - **来源**：四个结构互不相同的原型实测（`?variant=A/B/C/D`，本地 `prototype/home-list/index.html`，不入版本库），加一个首页形态 `E`。以下屏数均为原型实测，实现可微调，但不得越过 §3、§5、§6 的硬规则。
 

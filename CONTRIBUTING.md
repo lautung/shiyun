@@ -21,9 +21,11 @@ npm test
 npm run gates
 ```
 
-- `npm run check`：Astro / TypeScript 类型检查。
-- `npm test`：Node 内置测试。
-- `npm run gates`：工具链与内容门禁、静态构建。
+- `npm run check`：TypeScript / React / Vike 类型检查。
+- `npm test`：通过 `tsx --test` 运行 Node 测试，覆盖工具链、内容 schema 与加载器。
+- `npm run gates`：工具链与内容门禁、Vike HTML-only 预渲染、`dist/client/` 到 `dist/` 的规范化与产物门禁。
+- 页面必须满足 `meta.Page.env = { server: true, client: false }` 与 `isClientRuntimeLoaded: false`，首版不引入客户端 JavaScript；确需交互时先修改零 JS 政策与 ADR。
+- 最终交付目录是 `dist/`，不是 `dist/client/`；Cloudflare Pages Direct Upload 只上传规范化后的产物。
 - 新增依赖时必须同时提交 `package-lock.json`，不要用 `npm update` 代替显式升级。
 
 ## 提交变更
@@ -38,7 +40,7 @@ npm run gates
 ## 内容与许可
 
 - 原诗文本须为公有领域；译文、注释、拼音、方法页正文与站点文案按 CC BY-SA 4.0 贡献。
-- 代码按 MIT 贡献；字体按 SIL OFL 1.1 分发。
+- Vike / React 代码与构建脚本按 MIT 贡献；字体按 SIL OFL 1.1 分发。
 - 四类内容的边界见 [`docs/spec/licensing.md`](docs/spec/licensing.md)，不要在页面或文档中另立许可口径。
 - 不接受与上述许可冲突的稿件，不另设 CLA。
 

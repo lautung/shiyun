@@ -10,22 +10,34 @@
   },
   "packageManager": "npm@10.9.9",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check",
-    "test": "node --test",
+    "dev": "vike dev",
+    "build": "npm run gates:content && vike build && node scripts/normalize-dist.mjs",
+    "preview": "wrangler pages dev dist --port 8788",
+    "check": "tsc --noEmit",
+    "test": "tsx --test",
     "gates:content": "node scripts/gates/content.mjs",
-    "gates": "npm run gates:content && npm run build",
+    "gates:render": "node scripts/gates/render.mjs",
+    "gates": "npm run build && npm run gates:render",
     "pages:ensure": "node scripts/ensure-pages-project.mjs",
     "deploy": "npm run gates && npm run pages:ensure && wrangler pages deploy dist --project-name=shiyun --branch=main"
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vike": "^0.4.271",
+    "vike-react": "^0.6.33",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
+    "vite": "^8.4.1",
     "wrangler": "^4.170.0"
   },
   "overrides": {

@@ -28,7 +28,7 @@
 门槛数字只有在固定环境下才可比，所以先锁测量方式：
 
 1. **Lighthouse**：mobile preset（Moto G Power 级 / Slow 4G），Lighthouse ≥ 12，`runs=3` 取**中位数**，并记三次方差（§5）。
-2. **被测对象是构建产物，不是 dev server**：`astro build` 后跑 `wrangler pages dev dist`（Cloudflare Pages 本地预览，与 Direct Upload 交付方式一致）。不用 `astro dev`——HMR 注入与不压缩会让字节数失真。
+2. **被测对象是构建产物，不是 dev server**：`npm run build` 后跑 `wrangler pages dev dist`（Cloudflare Pages 本地预览，与 Direct Upload 交付方式一致）。不用 `npm run dev`——HMR 注入与不压缩会让字节数失真。
 3. **字节一律按 brotli 后计**：构建期脚本对 `dist/` 的 HTML / CSS / JS / 字体 / 图标逐个压缩后求和，得出**确定、可复现**的页面级字节数。Lighthouse 的 Transfer Size 只作交叉核对（§5）。理由：Lighthouse 的压缩取决于本地服务器配置，构建期自算是唯一不随环境漂的数字。
 
 ---
@@ -37,7 +37,7 @@
 
 ### A · 内容与数据（schema ＋ 跨文件脚本，纯文本校验）
 
-> 分工按 [`content-growth.md`](./content-growth.md) §1：单文件不变量进 `src/content.config.ts`（zod），跨文件与需读二进制的几条（诗题定译表、域名字面量、字体覆盖）进 `scripts/gates/content.mjs`。同一条规则只在一层实现。
+> 分工按 [`content-growth.md`](./content-growth.md) §1：单文件不变量进 `src/content/schema.ts` 与 `src/lib/content.ts`（zod），跨文件与需读二进制的几条（诗题定译表、域名字面量、字体覆盖）进 `scripts/gates/content.mjs`。同一条规则只在一层实现。
 
 | 指标 | 阈值 | 怎么测 | 不通过怎么办 | 归属 |
 |---|---|---|---|---|
@@ -46,10 +46,10 @@
 | 每行译文 ≤ 14 词 | 0 超 | schema | 改写或拆句 | #9 |
 | 注释长度：`gloss` ≤ 20 / `reading`·`image` ≤ 45 / `allusion` ≤ 70 词，单诗合计 ≤ 300 词 | 0 超 | schema | 按 #9 §3 的删注顺序砍 | #9 |
 | 诗题命中定译表 | 全命中（首版 20/20） | 比对 [`terminology.md`](./terminology.md) 附录 A | 改题或改表，只能改一处 | #9 |
-| 内容文件无自域名字面量 | 0 | 扫 `poems/`、`poem-content/` 的 YAML | 改引用 `Astro.site` | #11 |
+| 内容文件无自域名字面量 | 0 | 扫 `poems/`、`poem-content/` 的 YAML | 移除域名字面量，由站点配置统一派生地址 | #11 |
 | `metaDescription` ≤ 155 字符 | 0 超 | schema | 缩短 | #11 |
 | 方法页五节 id 齐、顺序固定 | 5/5 | schema（method-page §6） | 修内容 | #10 |
-| **工具链版本自检**：Node 满足 `engines`、实际安装的 `astro` 主版本 = 7、lockfile 存在且与 `package.json` 同步 | 0 违例 | `scripts/gates/content.mjs`（读 `process.version`、`node_modules/astro/package.json`、lockfile 根条目） | 按 [`toolchain.md`](./toolchain.md) §6：`npm ci` / 升 Node / `npm i` 重建 lockfile | #21 |
+| **工具链版本自检**：Node 满足 `engines`、实际安装的 Vike 与 React 工具链满足 [`toolchain.md`](./toolchain.md) 地板、lockfile 存在且与 `package.json` 同步 | 0 违例 | `scripts/gates/content.mjs`（读 `process.version`、相关 `node_modules/*/package.json`、lockfile 根条目） | 按 [`toolchain.md`](./toolchain.md) §6：`npm ci` / 升 Node 或 npm / `npm i` 重建 lockfile | #21 |
 
 ### B · 模板与渲染（对 `dist/` 断言）
 
@@ -73,7 +73,7 @@
 |---|---|---|---|---|
 | UI key 集合相等（`ui/en.yaml` 为真源） | 缺任一 key 失败 | 脚本比对 yaml key 集合与实际 `t()` 取用集合 | 补 key | #7 |
 | **裸文案扫描**：页面与组件里的可见文案必须来自 `t()` | 0 处未豁免 | 正则扫 `src/pages`、`src/components` 的可见文本；白名单只留品牌锁形、标点、序号；`// i18n-ignore` 允许行内豁免但计入报告 | 抽进 `ui/<lang>.yaml` | #14（#7 执行） |
-| **缺译不生成** | 不产出空壳页 | `getStaticPaths` 只为存在讲解文件的 locale 生成；构建后断言「页面数 = 语种数 × 已译 slug 数」 | 停该语种或补译 | #7 |
+| **缺译不生成** | 不产出空壳页 | Vike `prerender` 路由枚举只为存在讲解文件的 locale 生成；构建后断言「页面数 = 语种数 × 已译 slug 数」 | 停该语种或补译 | #7 |
 | **语种 = 1 时，切换器与 `hreflang` 都必须不存在** | 0 处 | dist 扫 `hreflang` 属性与语言切换节点 | 条件渲染 | #7 |
 
 - 第 4 条是反向断言，比「多语种时正确」更好测：它把 #7 的「≥ 2 语种才出现」从意图变成可失败的检查。
@@ -194,7 +194,7 @@
 - **→ [#17 第二批语种](https://github.com/lautung/shiyun/issues/17)**：进入条件、顺序、成本与承诺边界已成文于 [`roadmap.md`](./roadmap.md)；新语种的**最小上线门槛**仍直接引用 §3 C 四条，且 §4 第 3 项的双签扩到该语种——不另立一套判据。本文件 §3 C / §3 D / §4 / §6 的语种中性措辞已按它的 §7.1 改过。
 - **→ #6 / #9 / #11 / #12 / #13**：§3 A/B/E 的行是从那些规格搬来的断言，**以规格为准**；规格改了，这里同步改，别让两份数字互相追。
 - **→ #20 深读跳转**：已成文于 [`no-script-policy.md`](./no-script-policy.md)——纯 CSS 锚点往返、首版 0 KB 脚本，§3 D / §3 E / §5 三处口径已按它改过。**脚本预算是上限不是配额**；任何新增脚本须过那份文件的准入三问并记账。
-- **→ #21 工具链版本**：已成文于 [`toolchain.md`](./toolchain.md)——Astro 7.4.13、Node ≥22.23.4、四层硬约束（`.npmrc` / `engines` / lockfile / 本条 §3 A 的版本自检）。版本事实（含 `engines` 只警告不拦这一点）以那份文件为准，本表只保留一行断言。
+- **→ #21 工具链版本**：已成文于 [`toolchain.md`](./toolchain.md)——Vike HTML-only 工具链、Node ≥22.23.4、npm ≥10.8.2、四层硬约束（`.npmrc` / `engines` 与依赖地板 / lockfile / 本条 §3 A 的版本自检）。版本事实以那份文件为准，本表只保留一行断言。
 
 ---
 

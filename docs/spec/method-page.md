@@ -2,7 +2,7 @@
 
 本文件定方法页 `/en/how-to-read/` 的**教学框架与大纲**：讲哪五个概念、每节配哪首诗、每节要说的那一句话、页面结构、术语形制与校验门槛。英文正文文案的写作规则仍归 [`writing-spec.md`](./writing-spec.md)，本文件只定「讲什么、按什么顺序讲、怎么收口」。
 
-- **适用**：`content/<lang>/pages/how-to-read.yaml` 与 `src/pages/[locale]/how-to-read.astro`。
+- **适用**：`content/<lang>/pages/how-to-read.yaml` 与 `pages/[locale]/how-to-read/+Page.tsx`。
 - **一句话立场**：**外国人读不懂中国诗，缺的不是词汇，是「这首诗在做什么」的默会知识。方法页只补这一层，五节，一节一件。**
 
 ---
@@ -165,7 +165,7 @@ next:
 
 ### 路由与导航
 
-- 路由 `src/pages/[locale]/how-to-read.astro`，`getStaticPaths` 只对**存在该页文案的 locale** 出页（与 #7「缺译不生成」一致）。
+- 路由 `pages/[locale]/how-to-read/+Page.tsx`，Vike 预渲染只对**存在该页文案的 locale** 出页（与 #7「缺译不生成」一致）。
 - 导航顺序：**Home / Poems / Poets / How to read**。
 - 页内锚点：`#line` `#image` `#parallelism` `#sound` `#allusion`（与 `id` 同值，`<section id>` + `<h2>`）。
 

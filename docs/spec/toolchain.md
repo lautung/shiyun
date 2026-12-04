@@ -1,150 +1,100 @@
-# 工具链版本：Astro 与 Node 的下限锁定
+# 工具链版本：Vike HTML-only 与 Node 的下限锁定
 
-本文件定**这个仓库用哪个 Astro、哪个 Node，以及版本错了谁负责报错**。它不是「建议装什么版本」，而是**四条会失败的红线**。页面形态归各页规格，校验怎么分层归 [`content-growth.md`](./content-growth.md)，本文件只管「工具链」。
+本文件定**这个仓库用哪些版本、在哪里构建、版本错了谁负责报错**。它不是安装建议，而是安装、检查与部署必须共同满足的契约。页面形态归各页规格，内容校验分层归 [`content-growth.md`](./content-growth.md)，架构取舍归 [`ADR 0001`](../adr/0001-vike-html-only.md)。
 
-- **适用**：`package.json`、`.npmrc`、`.node-version`、`package-lock.json`、`astro.config.mjs` 的 `compressHTML`、`scripts/gates/content.mjs` 的版本断言。
-- **来源**：决策票 [#21](https://github.com/lautung/shiyun/issues/21)，两轮 grilling 逐条采纳。版本事实核于 2026-12-01（`npm view` 实测，非记忆）。
-- **一句话立场**：**版本不是文档里的建议，是 `npm i` 会失败的四道门**——本地安装先拦一次，CI 再用相同命令复验，部署前还有最后一道断言。
+- **适用**：`package.json`、`.npmrc`、`.node-version`、`package-lock.json`、`pages/+config.ts`、Tailwind CSS 的 Vite 接入、`scripts/gates/content.mjs` 与构建产物门禁。
+- **来源**：决策票 [#21](https://github.com/lautung/shiyun/issues/21) 及 Vike HTML-only 迁移决策。版本下限由依赖声明与运行时要求共同确定，不凭记忆放宽。
+- **一句话立场**：**版本、渲染模式和 lockfile 都是可执行约束**；本地安装先拦，CI 用同一套命令复验，部署前再验。
 
----
+## 1 唯一版本基线
 
-## 1 三个数，一个来源
-
-| 项 | 值 | 谁定的 | 依据 |
-|---|---|---|---|
-| Astro | **7.4.13**（caret，锁在 7） | 本文件 | 见 §2 |
-| Node | **≥ 22.23.4** | `astro@7.4.13` 的 `engines` | 本机 v22.23.4，**压线通过** |
-| npm | **≥ 10.8.2** | `sitemap@10`（`@astrojs/sitemap@3.7.6` 的依赖） | 高于 Astro 自己的 ≥ 9.6.5，取两者较大者 |
-
-- **地板取 max，不取交集里的最小值。** `engines` 只能写一个数，所以写**所有依赖里最高的那个**：Astro 要 22.23.4，`sitemap@10` 要 22.22.1，取 22.23.4；npm 同理，Astro 要 9.6.5、`sitemap@10` 要 10.8.2，取 10.8.2。
-- **npm 的地板不用单独操心。** Node 22.23.4 自带的 npm 是 10.9.x，已过 10.8.2；写进 `engines` 只是为了让「用旧 Node 但自己升过 npm」这种组合也被拦。
-- **本机压线是事实，不是隐患。** v22.23.4 正好等于 Astro 7 的下限，任何降级（Volta 切到旧版本、同事用 22.12）都会当场失败——这正是 `engines` 要干的事。
-
----
-
-## 2 为什么是 7，不是 6 也不是 5
-
-### 2.1 Astro 6 是不可行组合，先出局
-
-| 版本 | Node 地板 | 与 `@astrojs/sitemap@3.7.6`（要 22.22.1）合起来 |
+| 项 | 地板 | 约束位置 |
 |---|---|---|
-| 5.18.2 | 18.20.8 ‖ ^20.3 ‖ ≥22.0.0 | 要写 max = 22.22.1 |
-| 6.4.8 | 22.12.0 | 要写 max = **22.22.1** |
-| **7.4.13** | **22.23.4** | 22.23.4 已覆盖，**只有一个数要说** |
+| Node | **≥ 22.23.4** | `package.json.engines.node`、`.node-version` |
+| npm | **≥ 10.8.2** | `package.json.engines.npm`、`packageManager` |
+| Vike | **^0.4.271** | `dependencies.vike` |
+| vike-react | **^0.6.33** | `dependencies.vike-react` |
+| React ／ react-dom | **^19.3.1** | `dependencies` |
+| Vite | **^8.4.1** | `devDependencies.vite` |
+| Tailwind CSS ／ `@tailwindcss/vite` | **^4.3.5** | `devDependencies` |
+| TypeScript | **^5.9.3** | `devDependencies.typescript` |
 
-选 6 不会换来更低的地板（仍被 sitemap 顶到 22.22.1），只会换来一个更旧的框架——**白拿的负担**。
+- 取**所有直接依赖与已安装依赖引擎要求中的最高地板**。若新增依赖抬高 Node 或 npm 下限，同一次变更必须更新本表、`engines`、`.node-version` 与门禁预期，不能只在文档里写「建议升级」。
+- 直接依赖使用 caret；精确解析结果只由已提交的 `package-lock.json` 提供。Vike 仍是 `0.x`，`^0.4.271` 只允许 `0.4.x`，不得把主版本为 0 误当成可跨 minor 升级。
+- YAML 仍是内容源；Stitch 只提供设计与 token，不是内容存储或运行时依赖。
 
-### 2.2 「#7 是照着 Astro 5 写的」这个理由已证伪
+## 2 渲染与构建模式
 
-`docs/spec/` 里的 i18n 与内容集合方案，落到 API 上是：`src/content.config.ts` ＋ `defineCollection` ＋ `glob()` loader ＋ 用 `id` 当 slug ＋ `[locale]` 动态路由 ＋ `getStaticPaths` ＋ `trailingSlash: "always"`。
+- 页面采用 Vike ＋ vike-react 的 **HTML-only**：`meta.Page.env = { server: true, client: false }`，并显式设置 `isClientRuntimeLoaded: false`，不启用水合，预渲染全部页面。
+- 首版**零客户端 JavaScript**。JSON-LD 不算客户端脚本；其他 `<script>`、事件处理器与运行时依赖都违反硬门，先改 [`no-script-policy.md`](./no-script-policy.md) 再改实现。
+- 样式使用 **Tailwind CSS 4**，通过 `@tailwindcss/vite` 接入 Vite；不得另立一套与 Stitch token 脱节的样式系统。
+- Vike 的原始输出在 `dist/client/`。`npm run build` 必须运行 `scripts/normalize-dist.mjs`，把产物规范化并复制到 **`dist/`**；`npm run preview`、门禁和 Cloudflare Pages Direct Upload 都以规范化后的 `dist/` 为唯一输入。
+- 最终产物必须自包含，不依赖 Node 服务、Astro 运行时或 Cloudflare Workers。
 
-这套写法**正是 v6/v7 的写法**。v6 移除的是**旧版** collections（`src/content/config.ts`、无 loader、`type: 'content'`、`entry.slug`、`entry.render()`）——我们一条都没用。而 `@astrojs/sitemap@3.7.6` 的 `devDependencies.astro` 就是 `7.4.13`，它就是拿 7.4 测的。
+## 3 构建环境
 
-**结论：升到 7 nearly free，留下来才是要付利息的那个选择。**
+构建在本地或 GitHub Actions 执行，不使用 Cloudflare Pages Git 集成或 Workers Builds。
 
-### 2.3 v7 的破坏性变更里，只有一条碰得到我们
+- 本地部署：`npm run deploy` → 完整门禁 → `wrangler pages deploy dist`。
+- 自动部署：GitHub Actions 在 `main` 上用相同命令构建与验证，再上传同一个 `dist/`。
+- Cloudflare Pages Direct Upload 只分发静态文件，不在 Cloudflare 侧执行 Node 构建；因此 Node、npm 与依赖约束必须落在本地和 CI。
+- CI 通过 `actions/setup-node` 读取 `.node-version`；`.node-version` 是提示，`engine-strict` 与门禁才是硬约束。
 
-v7 的变更多在渲染管线（Rust 编译器成为唯一编译器、Sätteri 取代 remark/rehype、Vite 8、advanced routing 新增 `src/fetch.ts`）。对我们的影响逐条判：
+## 4 四层门禁
 
-| v7 变更 | 碰得到吗 | 处理 |
+| 层 | 位置 | 管什么 |
 |---|---|---|
-| **`compressHTML` 默认 `true` → `'jsx'`** | **碰得到** | 见 §2.4 |
-| Rust 编译器对无效 HTML 不再宽容 | 碰得到（但要写好 HTML 本就该闭合） | 无动作；构建报错即修 |
-| Sätteri 取代 remark/rehype | **碰不到**——内容全是 YAML，仓库没有 `.md` 内容 | 无动作 |
-| Vite 8 | 碰不到（无 Vite 插件、无自定义 `vite` 配置） | 无动作 |
-| `src/fetch.ts` 变保留文件名 | 碰不到（我们没有这个文件） | 无动作 |
-| `@astrojs/db` 移除 | 碰不到（纯静态无数据库） | 无动作 |
-| 旧 collections API 移除 | 碰不到（见 §2.2） | 无动作 |
+| 安装硬失败 | `.npmrc` → `engine-strict=true` | 让 `engines` 对 Node、npm 及整棵依赖树生效，不满足就停止安装 |
+| 版本声明 | `package.json` → `engines`、`packageManager`、依赖范围 | 声明合格环境与直接依赖地板 |
+| 确定性解析 | 已提交的 `package-lock.json` | 让 `npm ci` 装出同一棵依赖树 |
+| 部署前复验 | `npm run gates:content`、`npm run gates:render`、类型检查与测试 | 检查实际安装版本、声明／lockfile 同步、HTML-only 与零 JS 产物 |
 
-### 2.4 `compressHTML: true` 是显式写下的，不靠默认值
+### 4.1 `gates:content` 必须失败闭合
 
-v7 默认按 JSX 规则剥掉行内元素之间的空格：`<span>hello</span><em>world</em>` 渲染成 `helloworld`。
+1. `process.version` 满足 `engines.node`；`engines.node` 缺失或无法解析即失败。
+2. `node_modules/vike/package.json` 的实际版本满足 `^0.4.271`；缺失、不可解析或低于地板即失败。
+3. `vike-react`、`react`、`react-dom`、`vite`、`tailwindcss` 与 `@tailwindcss/vite` 都在 `package.json` 中声明，并由 `npm ci` 按 lockfile 安装。
+4. `package-lock.json` 存在；所有直接依赖都出现在 lockfile 根条目并有满足声明范围的解析版本。
+5. 声明缺失、版本无法解析或依赖未安装都算违例，**不得跳过检查**。失败信息必须给出 `npm ci`、升级 Node／npm 或 `npm i` 重建并提交 lockfile 的修法。
 
-三层对照的每一行是 `汉字 span` ＋ `拼音 span` ＋ `英文`，英文若被包成行内元素，空格就是**排版语义**，不是可有可无的空白。因此 `astro.config.mjs` **显式写 `compressHTML: true`**（回到 v6 行为：保留行内元素之间的单个空格），并在注释里写明理由。
+npm 地板由安装时的 `engine-strict` 负责；版本门禁不重复实现同一规则。
 
-**这不是为了兼容旧代码，是为了不把排版正确性押在别人下一版的默认值上。**
+### 4.2 产物门禁
 
----
+`npm run gates:render` 必须确认：`dist/` 包含规范化后的静态页面；没有非 JSON-LD 的客户端脚本；内部链接与页面数量满足 [`acceptance.md`](./acceptance.md)。开发服务器通过不代表产物合格。
 
-## 3 构建在哪跑：本地与 GitHub Actions，不使用 Cloudflare 构建
+## 5 开发与升级命令
 
-成品里的「构建容器」一词必须落实，否则它会默默改写整张票的结论。
+```bash
+npm ci                 # 唯一复现安装方式
+npm run dev            # Vike 开发服务器
+npm run check          # TypeScript 类型检查
+npm test               # Node 内置测试
+npm run build          # 内容门禁 + Vike 预渲染 + dist 规范化
+npm run preview        # 预览规范化后的 dist/
+npm run gates          # 完整构建与产物门禁，部署前必过
+npm run deploy         # 完整门禁后 Direct Upload
+```
 
-- **事实**：手动部署是 `npm run deploy` → `gates` → `wrangler pages deploy dist`；自动部署由 GitHub Actions 在 `main` 上重跑 `npm run gates` 后再执行同一 Pages 部署命令。两者上传的都是**先构建好的 `dist/`**。Cloudflare Pages Direct Upload 在 Cloudflare 侧不执行 Node 构建，只分发静态文件。
-- **所以**：Node 版本约束本地与 CI 两处构建。CI 通过 `actions/setup-node` 读取 `.node-version`，仍受 `engines`、`.npmrc` 与部署前断言约束。
-- **不使用 Cloudflare Pages Git 集成或 Workers Builds**：构建与部署统一由 GitHub Actions 编排，避免两套流水线产生不同的版本、凭据和门禁行为。
-- **连带修正**：[`site-delivery.md`](./site-delivery.md) §4.4 拒掉 `@resvg/resvg-js` 的理由原写着「在 Linux 构建容器里 `npm ci` 缺包」——那是同一份规格里另一处假想出来的容器。理由收窄为「原生 `.node` 让构建绑死平台（lockfile 写死平台包，换一台机器 clone 后 `npm ci` 缺包），且 Rollup 打包 `.node` 直接报错」，**结论不变**。
-
----
-
-## 4 四层约束，各管一件事
-
-| 层 | 位置 | 管什么 | 少了它会怎样 |
-|---|---|---|---|
-| **1. 让引擎真的生效** | 仓库根 `.npmrc` → `engine-strict=true` | 把 `engines` 从警告变成**硬失败** | `package.json` 的 `engines` 默认**只警告不拦**，`npm i` 照装，一路装到 `astro build` 才炸 |
-| **2. 声明地板** | `package.json` → `engines`（node ＋ npm）＋ `packageManager` | 说清「什么环境算合格」 | 没有可执行的合格定义；`packageManager` 顺带让 corepack 能复现 npm 大版本 |
-| **3. 锁住解析结果** | `package-lock.json`（提交进仓库） | 让同一份 lockfile 装出同一棵依赖树 | caret 范围下 `npm i` 每次可能装到不同 minor；**确定性只由 lockfile 提供** |
-| **4. 部署前断言** | `scripts/gates/content.mjs` → 一条版本自检 | 在本地 `npm run deploy` 与 CI 部署任务中各验一次 | 前三层都能被绕过（`--force`、删 `.npmrc`、手改 lockfile）；这是最后一道 |
-| （提示，非约束） | `.node-version`（＋ 可选的 `volta` 字段） | 让 Volta/nvm 自动切到正确版本 | 只影响手感，不影响正确性 |
-
-### 4.1 第 4 层具体断言什么
-
-一条函数、四个判断，全部秒级：
-
-1. **Node 满足 `engines`**：`process.version` 对比 `engines.node` 的语义（不引 semver 库就手写 `>=` 前缀的解析，只支持我们写的这一种形态）。
-2. **实际安装的 Astro 大版本 = 7**：读 `node_modules/astro/package.json` 的 `version`，取主版本号。**读安装版本，不读 `package.json` 里的范围**——范围写 `^7` 而实际装成 8 才是要抓的错。
-3. **lockfile 存在**。
-4. **lockfile 与 `package.json` 同步**：`package.json` 里每个直接依赖都出现在 lockfile 的根 `packages[""]` 条目里，且版本满足声明范围。**不重算整棵树的哈希**（那是 `npm ci` 的活，且太慢）。
-
-失败信息必须给修法：`npm ci`（重装到 lockfile）／`npm i`（重建 lockfile 并提交）／升 Node。
-
-检查必须**失败闭合**：`engines.node` 或 `astro` 声明缺失、版本字符串或范围无法解析，都算违例，不跳过对应检查。caret 范围遵循通常语义：`^7.4.13` 允许同一主版本，`^0.9.12` 只允许 `0.9.x`，`^0.0.3` 只允许 `0.0.3`。
-
-### 4.2 `engine-strict` 的代价，先记账
-
-`engine-strict=true` 是对**整棵依赖树**生效的，包括 devDependencies。若将来某个间接依赖声明了比我们更高的 `engines.node`，`npm i` 会**因为别人**而失败。
-
-- **正确修法**：升 Node（或降到该依赖的旧版本），**不是**删掉这行。
-- 真到了必须临时绕过的那次，属于 [`acceptance.md`](./acceptance.md) §6 的降级记账：写清哪个包、卡在哪、为什么不能升，并在下一次构建复核。
-
----
-
-## 5 版本范围的写法
-
-- **直接依赖一律 caret**（`"astro": "^7.4.13"`），**确定性交给 lockfile**。精确钉住（`"7.4.13"`）会挡住 7.5 的安全补丁——而「补丁跟着走」正是选 7 的主要理由。
-- **新增依赖必须同一个 commit 带上 lockfile**。这是 [`content-growth.md`](./content-growth.md) §5「一次提交即可构建」的前提：clone 后 `npm ci` 必须成功。
-- **`@astrojs/*` 与 `astro` 同 commit 升级**（`npx @astrojs/upgrade`）。官方集成不声明 `peerDependencies`，**npm 不会拦版本不匹配**，装错了只会到构建时炸——所以升级动作必须成对出现，不能只升一边。
-- **版本更新由 Dependabot 提 PR，人工审核后合并**。CI 会重跑版本断言、测试与构建；不接受无人验证的直接升级，升级跟着 §4 第 4 层走。
-
----
+- 新增或升级依赖时，同一次变更更新 `package.json` 与 `package-lock.json`；不要用无人验证的 `npm update` 批量替换。
+- Vike、vike-react、React 与 Vite 的兼容版本一起评估，不单独追到最新大版本。
+- 版本更新由 Dependabot 提 PR，人工审核后合并；CI 必须重跑安装、类型检查、测试与完整门禁。
+- `engine-strict=true` 也作用于间接依赖。若被依赖抬高引擎要求，正确修法是升级 Node 或调整依赖版本，**不是删除 `.npmrc` 这行**。
 
 ## 6 失败时怎么修
 
 | 现象 | 谁报的 | 修法 |
 |---|---|---|
-| `npm i` / `npm ci` 报 `EBADENGINE` | `.npmrc` ＋ `engines` | 升 Node 到 ≥ 22.23.4（或降 npm 到 ≥10.8.2 的组合） |
-| `npm ci` 报 lockfile 不同步 | npm 自己 | 跑 `npm i` 重建并**提交** lockfile |
-| 版本自检报「astro 大版本 ≠ 7」 | `gates:content` | 查 `npm ls astro`；不是 7 就 `npm i astro@^7`，并把 `@astrojs/*` 一起升 |
-| 版本自检报「Node 不满足 engines」 | `gates:content` | 升 Node（同第一行） |
-| 构建报未闭合标签 | Rust 编译器 | 补闭合标签——不降 Astro |
-| 渲染出的英文少了空格 | 肉眼 | 检查 `astro.config.mjs` 是否还有 `compressHTML: true`；行内元素之间补 `{" "}` |
-
----
+| `npm i` / `npm ci` 报 `EBADENGINE` | `.npmrc` ＋ `engines` | 升 Node 到 ≥ 22.23.4、npm 到 ≥ 10.8.2；不要绕过 engine-strict |
+| `npm ci` 报 lockfile 不同步 | npm | 跑 `npm i` 重建并提交 `package-lock.json` |
+| 版本门禁报 Vike 或 React 栈版本不符 | `gates:content` | 查 `npm ls vike vike-react react react-dom vite`；按本表修正声明后 `npm i` |
+| 产物出现客户端脚本 | 产物门禁 | 删除脚本与水合；确需交互时先改零 JS 政策与 ADR |
+| `dist/` 只有 `client/` 子目录 | 构建／规范化步骤 | 修复 `normalize-dist.mjs`，确保最终输入是规范化后的 `dist/` |
+| 类型检查失败 | `npm run check` | 修 TypeScript／React 类型，不降低 `strict` 来换绿 |
 
 ## 7 什么时候重估
 
-三个触发器，先到者为准：
-
-1. **Astro 8 发布**：重开一次本文件（§2 的表格重算）。**不自动跟随**——升级是一次显式动作。
-2. **Node 22 进入 EOL（2027-04）**：地板抬到当时的 Active LTS（Node 24 或更高），同时重算 §1。
-3. **任一依赖的 `engines.node` 超过 22.23.4**：本机天花板被顶到，必须先升 Node 再谈升级依赖。`sitemap@11` 之类最容易先撞。
-
----
-
-## 8 移交
-
-- **实现会话**：**执行单见 [#22](https://github.com/lautung/shiyun/issues/22)**——本文件说「为什么」，票说「做什么、怎么验」。要落地的是 `package.json`（`engines` / `packageManager` / caret 依赖）、`.npmrc`（`engine-strict=true`）、`.node-version`、`astro.config.mjs`（`compressHTML: true` ＋ 注释）、`scripts/gates/content.mjs` 的版本自检（§4.1 的四个判断）。`package-lock.json` 首次 `npm i` 后提交。
-- **→ [`acceptance.md`](./acceptance.md)**：§3 A 新增一行「工具链版本自检」，§8 移交段补一条指向本文件；其余门槛不受影响。
-- **→ [`content-growth.md`](./content-growth.md)**：§1「跨文件」层的职责清单加上版本自检（它和第 4 层是同一条规则，只在一层实现）。
-- **→ [`site-delivery.md`](./site-delivery.md)**：§4.4「Linux 构建容器」改写为「换一台机器 clone」；§8「留给后面的 / Astro 与 Node 版本锁定」由本文件销账。
-- **→ [#19 页面交付物](https://github.com/lautung/shiyun/issues/19)**：`sitemap({ filter })`、不传 `i18n` 的结论**不变**，只是现在有了版本前提——`@astrojs/sitemap@3.7.6` 跟着 Astro 7.4 走。
+- Vike 或 vike-react 出现不兼容的下一 minor：先验证 HTML-only 与 React 19 组合，再更新本文件与 lockfile。
+- Node 22 进入 EOL（2027-04）：抬到当时的 Active LTS，并重算全部依赖引擎要求。
+- 任一依赖要求高于本表地板：先升工具链，再升级依赖。
+- 首版之后提出客户端交互：先写新 ADR，重新评审零 JS 硬门；不得以「性能预算还有余量」为由直接启用水合。

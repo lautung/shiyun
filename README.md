@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-工程脚手架已落地：Astro 7 + Node 版本在 `npm i` 时硬失败，类型检查、测试、内容门禁与静态构建由 GitHub Actions 统一验证，`main` 合并后自动部署到 Cloudflare Pages（Direct Upload）。页面只有一张占位页，真实内容与页面形态尚未开始建设。
+工程脚手架已落地：Vike ＋ vike-react ＋ React ＋ TypeScript，采用 HTML-only（`meta.Page.env = { server: true, client: false }` ＋ `isClientRuntimeLoaded: false`）预渲染，首版零客户端 JavaScript；样式使用 Tailwind CSS 4。Node 与 npm 版本在 `npm i` 时硬失败，类型检查、测试、内容门禁与静态构建由 GitHub Actions 统一验证，`main` 合并后自动部署到 Cloudflare Pages（Direct Upload）。Vike 原始产物 `dist/client/` 会由构建脚本规范化并复制为最终 `dist/`。当前已有首页、诗单、诗人、方法页和 404 的工程骨架，真实诗词内容与最终视觉尚未接入。YAML 是内容唯一真源；Stitch 只提供设计与 token。
 
 ## 目录结构
 
@@ -15,22 +15,32 @@
 ├── .workbuddy/
 │   └── skills/                 # 项目级技能（仅对本项目生效，见下文）
 ├── docs/
+│   ├── adr/                    # 架构决策记录
 │   └── spec/                   # 站点规格：写作规范、定译表等
 ├── scripts/
+│   ├── normalize-dist.mjs      # dist/client/ → 最终 dist/，移除未引用脚本
+│   ├── generate-sitemap.mjs    # 从最终 HTML 清单生成 sitemap
 │   └── gates/
 │       ├── content.mjs         # 工具链版本自检（纯函数 + 薄 CLI）
-│       └── content*.test.mjs   # 自检的测试（node --test）
+│       ├── render.mjs          # 零 JS、canonical、链接与 sitemap 门禁
+│       └── content*.test.mjs   # 自检的测试（tsx --test）
+├── pages/                      # Vike 路由页面、+Head / +Layout 与 + 配置
 ├── src/
-│   └── pages/
-│       └── index.astro         # 占位页，只为让 build 有东西可构建
+│   ├── components/             # React 服务端渲染组件
+│   ├── content/                # 诗词、诗人、讲解的 Zod schema 与测试
+│   ├── data/                   # 主题词表
+│   └── lib/                    # 构建期内容加载与站点配置
+├── styles/
+│   └── site.css                # Tailwind CSS 4 入口与 token
+├── public/                     # 静态资源与无脚本根路径跳转页
 ├── .github/                    # Actions、Issue / PR 模板、Dependabot
 ├── skills-lock.json            # 技能来源与版本锁定，便于复现与更新
 ├── package.json                # engines / packageManager / caret 依赖
 ├── package-lock.json           # 提交进仓库，确定性只由它提供
-├── tsconfig.json               # Astro strict 类型配置
+├── tsconfig.json               # React / Vike strict 类型配置
 ├── .npmrc                      # engine-strict=true（engines 从警告变硬失败）
 ├── .node-version               # 提示用：Volta / nvm 自动切换
-├── astro.config.mjs            # 显式 compressHTML: true
+├── vite.config.ts              # Tailwind CSS 4 的 Vite 插件
 ├── .gitattributes              # 统一 LF 换行、二进制标记
 ├── .editorconfig               # 编码 / 缩进约定
 ├── .gitignore
@@ -48,11 +58,11 @@
 ```bash
 npm ci                 # 按 lockfile 装依赖（复现用；npm i 只用于重建 lockfile）
 npm run dev            # 开发服务器
-npm run build          # 构建到 dist/（纯静态，可直接托管）
-npm run preview        # 预览构建产物
-npm run check          # Astro / TypeScript 类型检查
-npm run gates          # 版本与内容自检 + 构建（部署前必过）
-npm test               # node --test，跑门禁脚本的断言
+npm run build          # 内容门禁 + Vike 预渲染 + dist/client/ 规范化到 dist/
+npm run preview        # 预览最终 dist/ 静态产物
+npm run check          # TypeScript / React 类型检查
+npm run gates          # 版本、内容、构建与产物门禁（部署前必过）
+npm test               # tsx --test，跑工具链、内容 schema 与加载器断言
 npm run deploy         # 完整门禁后部署到 Cloudflare（需本机登录）
 ```
 
@@ -119,7 +129,7 @@ npx skills@latest add mattpocock/skills --copy -a codebuddy
 
 | 对象 | 许可 | 文件 |
 |---|---|---|
-| 代码（Astro 站点、页面模板、构建脚本） | MIT | `LICENSE` |
+| 代码（Vike / React 站点、页面模板、构建脚本） | MIT | `LICENSE` |
 | 内容（自建英译、四类注释、拼音数据、方法页长文、站点文案） | CC BY-SA 4.0 | `LICENSE-CONTENT` |
 | 原诗文本与诗题汉字（20 首，唐五代宋） | 公有领域 | — |
 | 字体 Noto Serif SC、Source Serif 4 | SIL OFL 1.1 | `public/fonts/OFL.txt` |

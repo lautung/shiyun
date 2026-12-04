@@ -2,7 +2,7 @@
 
 本文件定单诗页的**排版形态与深读密度**：三层怎么排、注释放在哪、竖排诗题要不要、朱红落在哪。内容字段仍归 [#6](https://github.com/lautung/shiyun/issues/6) 的数据模型，文案规则仍归 [`writing-spec.md`](./writing-spec.md)，本文件只管「同一份内容怎么摆」。
 
-- **适用**：`src/pages/[locale]/poems/[slug].astro`、`PoemLines` 组件（`full` 变体）、`Endnotes` 组件。
+- **适用**：`pages/[locale]/poems/[slug]/+Page.tsx`、`PoemLines` 组件（`full` 变体）、`Endnotes` 组件。
 - **一句话立场**：**一屏之内只放「读」，不放「注」**——注释整块搬到页尾，靠编号往返；诗的完整形状比注的近便更重要。
 - **来源**：三个结构互不相同的可交互原型（逐行堆叠 / 对开双栏 / 留白尾注）实测后取**留白尾注**。以下数值是原型实测值，实现可微调，但不得越过 §3、§5、§6 的硬规则。
 

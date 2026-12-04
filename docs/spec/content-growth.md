@@ -12,11 +12,11 @@
 
 | 层 | 位置 | 查什么 | 什么时候跑 | 失败代价 |
 |---|---|---|---|---|
-| **结构** | `src/content.config.ts`（zod） | 单文件内的字段与不变量：拼音与去标点字数 1:1、`translation` 行数 = 展平行数、`anchor` 区间不越行界、`themes ⊆ 词表`、`form: ci` 必有 `ciPattern`、`metaDescription` ≤ 155 字符 | `npm run build` 免费跑；也是 `gates` 的第一步 | 秒级，报错定位到文件与字段 |
+| **结构** | `src/content/schema.ts` 与 `src/lib/content.ts`（zod） | 单文件内的字段与不变量：拼音与去标点字数 1:1、`translation` 行数 = 展平行数、`anchor` 区间不越行界、`themes ⊆ 词表`、`form: ci` 必有 `ciPattern`、`metaDescription` ≤ 155 字符 | `npm run build` 免费跑；也是 `gates` 的第一步 | 秒级，报错定位到文件与字段 |
 | **跨文件** | `scripts/gates/content.mjs` | schema 表达不了的：**字体子集覆盖**（读 woff2 cmap）、术语表命中（#7 守卫 B）、诗题命中定译表附录 A、`id` 命中正本（#7 守卫 E）、`en` 讲解必填、内容文件无域名字面量、**工具链版本自检**（[`toolchain.md`](./toolchain.md) §4.1） | `npm run gates` | 秒级，纯文本＋一次 woff2 读取 |
 | **成品** | `scripts/gates/render.mjs` | 对 `dist/` 断言：诗单行数与编号连续、首页行数、尾注条数 = `annotations.length`、`<title>` 后缀、内部链接零 4xx | `npm run gates`（`build` 之后） | 秒级，但必须先构建 |
 
-**为什么这样切**：schema 在 `astro build` 里免费跑、天然带行号，单文件结构没有理由放到外面；字体覆盖要读二进制、术语与定译表要跨三个文件，塞进 zod 会把 schema 写成脚本（#7 守卫 A/D/E 本来就是跨文件的）。**同一条规则只在一层实现**，两层都写就会漂移。
+**为什么这样切**：schema 在 `npm run build` 的 Vike 预渲染流程里免费跑、天然带行号，单文件结构没有理由放到外面；字体覆盖要读二进制、术语与定译表要跨三个文件，塞进 zod 会把 schema 写成脚本（#7 守卫 A/D/E 本来就是跨文件的）。**同一条规则只在一层实现**，两层都写就会漂移。
 
 **唯一强制点**是 `npm run gates`，三层串行、先失败先修（成本近乎零）：
 
@@ -73,7 +73,7 @@
 | `en` 讲解缺失（正本已有） | `gates:content` | 补讲解。这是 #6 规则 7，不是「尚未翻译」 |
 | 悬空讲解（`id` 不命中正本） | `gates:content` | 删文件或改正本 `slug` |
 | 新诗人缺 `en` 简介 | `gates:render` 间接报 | 表面上不是错（该语种诗人页不生成），但诗页指向诗人页会变成 4xx，被「内部链接零 4xx」兜住——所以**诗人简介事实上是必填的** |
-| 内容文件写了绝对域名 | `gates:content` | 改引用 `Astro.site`（[`site-identity.md`](./site-identity.md)） |
+| 内容文件写了绝对域名 | `gates:content` | 移除域名字面量；页面地址由 Vike 页面上下文与站点配置统一派生（[`site-identity.md`](./site-identity.md)） |
 | 首页 / 诗单行数断言不过 | `gates:render` | 见 §4：这两条断言的计数真源是「已发布数」，不是 20 |
 
 ---
@@ -127,7 +127,7 @@
 
 ## 8 移交
 
-- **实现会话**：`scripts/new-poem.mjs`、`scripts/gates/content.mjs`、`scripts/gates/render.mjs`、`scripts/font-charset.mjs`（承 #2），四个 `npm run` 入口（`fonts` / `gates` / `deploy` / `new:poem`）；`src/content.config.ts` 承载 §1 结构层的全部规则。
+- **实现会话**：`scripts/new-poem.mjs`、`scripts/gates/content.mjs`、`scripts/gates/render.mjs`、`scripts/font-charset.mjs`（承 #2），四个 `npm run` 入口（`fonts` / `gates` / `deploy` / `new:poem`）；`src/content/schema.ts` 与 `src/lib/content.ts` 承载 §1 结构层的全部规则。
 - **→ [`acceptance.md`](./acceptance.md)**：§4 的三条计数断言已按本文件改写；`acceptance.md` 不再出现「恰 20」这类常数。
 - **→ #18 主题索引**：**结论是不建索引页**（触发条件见 §6）。加诗只多出 `furtherReading` 那几条手写互链，不产生任何索引页文案；`themes` 仍然逐首填，因为它要过 §2 第 1 步的选题条件与 §6 的覆盖核对。
 - **→ [`site-delivery.md`](./site-delivery.md)**：sitemap、JSON-LD 与 OG 卡片都按「已发布页数」生成，加诗自动覆盖（OG 每首一张内容卡），无需改配置。

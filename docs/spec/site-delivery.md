@@ -2,9 +2,9 @@
 
 本文件定每页**面向机器与分享**交付什么：`<head>` 里放什么、JSON-LD 说什么、分享出去长什么样、爬虫拿到什么。文案怎么写归 [`site-identity.md`](./site-identity.md) 与 [`writing-spec.md`](./writing-spec.md)，页面怎么摆归各页规格，本文件只管「机器的入口」。
 
-- **适用**：`src/layouts/Base.astro` 的 `<head>`、结构化数据组件、`astro.config.mjs`（sitemap）、`public/robots.txt`、`scripts/og.mjs`、`scripts/gates/seo.mjs`。
+- **适用**：`pages/+Head.tsx` 的 `<head>`、React 结构化数据组件、Vike 配置与 sitemap 生成脚本、`public/robots.txt`、`scripts/og.mjs`、`scripts/gates/seo.mjs`。
 - **一句话立场**：这三件事服务三个不同的读者，**只有一处有回报**——分享卡片决定有没有人点；结构化数据与 sitemap 只要求「不撒谎、够用即止」。
-- **来源**：决策票 [#19](https://github.com/lautung/shiyun/issues/19)，两轮 grilling 逐条采纳。技术事实核于 2026-11-30：`@astrojs/sitemap` 源码、schema.org 类型页、Google Search Central 文档、`satori` / `@resvg/resvg-wasm` / `astro-og-canvas` 版本与依赖、Ahrefs 与 Limy.AI 的 `llms.txt` 访问日志口径。
+- **来源**：决策票 [#19](https://github.com/lautung/shiyun/issues/19)，两轮 grilling 逐条采纳。技术事实核于 2026-11-30：schema.org 类型页、Google Search Central 文档、`satori` / `@resvg/resvg-wasm` / `astro-og-canvas` 版本与依赖、Ahrefs 与 Limy.AI 的 `llms.txt` 访问日志口径。Vike 迁移只替换 Astro API 与集成绑定，不改变交付物、SEO 决策或阈值。
 
 ---
 
@@ -26,11 +26,11 @@
 
 ## 2 每页 `<head>` 的交付清单
 
-全站共用一套，由 `Base.astro` 拼装，页面只传参数。`<title>` 与 description 的模板已在 [`site-identity.md`](./site-identity.md) §4 定死，此处只列其余项。
+全站共用一套，由 `pages/+Head.tsx` 拼装，页面只传参数。`<title>` 与 description 的模板已在 [`site-identity.md`](./site-identity.md) §4 定死，此处只列其余项。
 
 | 项 | 值 | 说明 |
 |---|---|---|
-| `canonical` | 每页恰 1 条，绝对地址 | `new URL(Astro.url.pathname, Astro.site)`，带尾斜杠 |
+| `canonical` | 每页恰 1 条，绝对地址 | `new URL(pageContext.urlPathname, SITE_ORIGIN)`，带尾斜杠 |
 | `og:type` | `website`（首页）/ `article`（诗页、诗人页、方法页）| OG 协议只有这两类够用 |
 | `og:url` | 等于 canonical | 每页恰 1 条 |
 | `og:title` | 等于 `<title>` | 不另写一套 |
@@ -47,7 +47,7 @@
 
 - **不写 `og:image:type`**：只有一款 PNG，声明它只增加一处会漂的重复。
 - **不写 `twitter:title` / `twitter:description`**：X 会回落到 OG，写了就有两个真源。
-- 卡片地址一律由 `Astro.site` 派生（承 [`site-identity.md`](./site-identity.md) §3 的单一真源），模板里不出现域名字面量。
+- 卡片地址一律由站点配置中的 `SITE_ORIGIN` 派生（承 [`site-identity.md`](./site-identity.md) §3 的单一真源），模板里不出现域名字面量。
 
 ---
 
@@ -168,11 +168,11 @@
 
 ### 4.4 生成方式
 
-在 `astro:build:done` 钩子里跑 `scripts/og.mjs`，**构建期生成、产物只进 `dist/`、不提交仓库**：
+在 Vike 构建结束钩子（`buildEnd`）里跑 `scripts/og.mjs`，**构建期生成、不提交仓库**：
 
 1. `satori` 把一段 JSX/HTML 模板渲染成 SVG（纯 JS + WASM，无原生二进制；当前版支持 woff2，也支持 ttf/otf）。
 2. `@resvg/resvg-wasm` 把 SVG 光栅化为 PNG。
-3. 写出 `dist/og/**`，并断言尺寸与字节（§6）。
+3. 写出 Vike 产物的 `og/**`；构建脚本规范化时一并复制到最终 `dist/og/**`，并断言尺寸与字节（§6）。
 
 **三条否掉的路线，理由都是「会在这个仓库的环境里出事」**：
 
@@ -196,16 +196,11 @@ OG 图**不被浏览器加载**，只被抓取器取，因此**不进 [`acceptan
 
 ### 5.1 sitemap
 
-用官方 `@astrojs/sitemap`，配置**只有三行**：
+由 `scripts/generate-sitemap.mjs` 在 Vike 预渲染完成后，从预渲染页面清单生成 `sitemap-index.xml` ＋ `sitemap-0.xml`，随构建脚本规范化到最终 `dist/`。**不引入 `@astrojs/sitemap`**，也不把框架插件当作路由真源。
 
-```js
-sitemap({ filter: (page) => !/\/404\/?$/.test(page) })
-```
-
-- **不传 `i18n` 选项**。三条理由叠在一起：① 集成**只认自己这个选项**，从不读 `astro.config` 的 `i18n`；② 单语种时源码里 `if (links.length <= 1) return undefined`——它本来就不生成 alternates；③ `i18n: false` **不是合法值**，会抛错后被 catch 成一条 warn，结果是**整个 sitemap 静默不生成**，比配错更难发现。
-- **第二语种上线也不传**：alternates 的可选实现有两处（sitemap 的 `<xhtml:link>` 与 HTML 的 `hreflang`），只留 HTML 那一处，保持单一真源（承 #14 §3 F 的断言）。
-- `filter` **只排除 `/404`**：39 个 200 页全收（首页 1 ＋ 诗单 1 ＋ 诗页 20 ＋ 诗人页 16 ＋ 方法页 1）。`/` 是 `_redirects` 的 301 源，本就不在页面清单里，不需要排除。
-- 产物是 `sitemap-index.xml` ＋ `sitemap-0.xml`；**robots 指向 index**，不指向分片。
+- **不生成 sitemap alternates**。alternates 的可选实现有两处（sitemap 的 `<xhtml:link>` 与 HTML 的 `hreflang`），只留 HTML 那一处，保持单一真源（承 #14 §3 F 的断言）；第二语种上线时仍不生成。
+- 页面过滤条件**只排除 `/404`**：39 个 200 页全收（首页 1 ＋ 诗单 1 ＋ 诗页 20 ＋ 诗人页 16 ＋ 方法页 1）。`/` 是 `_redirects` 的 301 源，本就不在页面清单里，不需要排除。
+- **robots 指向 index**，不指向分片。生成器必须读取 Vike 预渲染页面集合，不能另维护一份 URL 清单；规范化后的 `dist/` 仍由产物门禁核对。
 - **不写 `lastmod`**：唯一的真值是文件修改时间，它随每次构建变化，等于「全站天天更新」的假信号。
 
 ### 5.2 robots.txt
@@ -227,10 +222,10 @@ Sitemap: https://shiyun.lautung.com/sitemap-index.xml
 
 ### 5.3 404
 
-`not_found_handling: 404-page` 已返回**真 404 状态码**（承 #3），Google 不会索引它，因此：
+Vike 生成 `404.html`，并由 Cloudflare Pages 对未匹配路径返回**真 404 状态码**（承 #3），Google 不会索引它，因此：
 
 - **不加 `<meta name="robots" content="noindex">`**——重复保险会让人以为状态码不可靠；
-- **不进 sitemap**（§5.1 的 `filter`）。
+- **不进 sitemap**（§5.1 的页面过滤条件）。
 
 ---
 
@@ -268,10 +263,10 @@ Sitemap: https://shiyun.lautung.com/sitemap-index.xml
 
 **实现会话要写的**
 
-- `src/layouts/Base.astro`：§2 的 12 项 `<head>`，参数从页面传入，域名只经 `Astro.site`。
+- `pages/+Head.tsx`：§2 的 12 项 `<head>`，参数从页面传入，域名只经 `SITE_ORIGIN`。
 - 结构化数据：一个组件，按页面类型取 §3.2 的实体；`@id` 由 canonical 拼。
 - `src/config/site.ts`：新增 `SITE_PUBLISHED`（首版发布日）、`OG_IMAGE_WIDTH` / `OG_IMAGE_HEIGHT` 两个常量。
-- `astro.config.mjs`：`sitemap({ filter })`，不传 `i18n`。
+- `scripts/generate-sitemap.mjs`：从 Vike 预渲染页面集合生成 sitemap，规范化后进入 `dist/`；只排除 404，不生成 alternates。
 - `public/robots.txt`：§5.2 三行。
 - `scripts/og.mjs`：satori → `@resvg/resvg-wasm`，两条模板（内容卡 / 身份卡），字体从 `assets/og/` 读。
 - `scripts/gates/seo.mjs`：§6 的 S1–S6 ＋ `acceptance.md` §3 F 的六条。
@@ -285,5 +280,5 @@ Sitemap: https://shiyun.lautung.com/sitemap-index.xml
 
 **留给后面的**
 
-- **Astro 与 Node 版本锁定**：**已由 [`toolchain.md`](./toolchain.md) 销账**（Astro 7.4.13、Node ≥22.23.4、四层硬约束）。本文件的 `sitemap({ filter })` 与「不传 `i18n`」结论不变，只是现在有了版本前提：`@astrojs/sitemap@3.7.6` 跟着 Astro 7.4 走。
-- **第二语种上线**：§5.1 的「也不传 `i18n`」与 §4.2 的路径镜像会自动扩列，无需改本文件；`hreflang` 归 [`roadmap.md`](./roadmap.md) §7.3。
+- **Vike 与 Node 版本锁定**：**已由 [`toolchain.md`](./toolchain.md) 销账**（Vike HTML-only 工具链、Node ≥22.23.4、npm ≥10.8.2、四层硬约束）。本文件的 sitemap 覆盖范围与「不生成 alternates」结论不变；具体实现不再依赖 Astro 集成。
+- **第二语种上线**：§5.1 的「也不生成 alternates」与 §4.2 的路径镜像会自动扩列，无需改本文件；`hreflang` 归 [`roadmap.md`](./roadmap.md) §7.3。

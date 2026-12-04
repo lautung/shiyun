@@ -12,8 +12,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-/** Astro 的大版本，唯一真源是 docs/spec/toolchain.md §1；不跟随 Astro 8 是那里的明确立场。 */
-const ASTRO_MAJOR = 7;
+/** Vike 的 0.x caret 锁定 minor；唯一真源是 docs/spec/toolchain.md §1。 */
+const VIKE_MAJOR = 0;
+const VIKE_MINOR = 4;
 
 /** 把 "22.23.4" 解析成 [22, 23, 4]；解析不了返回 null。 */
 function parseVersion(raw) {
@@ -84,38 +85,38 @@ function checkNode(nodeVersion, range) {
   ];
 }
 
-function checkAstro(astroVersion, manifest) {
-  const declared = manifest?.dependencies?.astro ?? manifest?.devDependencies?.astro;
+function checkVike(vikeVersion, manifest) {
+  const declared = manifest?.dependencies?.vike ?? manifest?.devDependencies?.vike;
   if (!declared) {
     return [
       {
-        code: 'astro-not-declared',
-        requirement: 'package.json 的 dependencies 或 devDependencies 声明 astro',
-        actual: '读不到 astro 直接依赖声明',
-        fix: '把 astro 加回直接依赖，并与 lockfile 同步',
+        code: 'vike-not-declared',
+        requirement: 'package.json 的 dependencies 或 devDependencies 声明 vike',
+        actual: '读不到 vike 直接依赖声明',
+        fix: '把 vike 加回直接依赖，并与 lockfile 同步',
       },
     ];
   }
 
-  const installed = parseVersion(astroVersion);
+  const installed = parseVersion(vikeVersion);
   if (!installed) {
     return [
       {
-        code: 'astro-not-installed',
-        requirement: `astro ${declared}（实际安装）`,
-        actual: 'node_modules/astro 读不到版本',
+        code: 'vike-not-installed',
+        requirement: `vike ${declared}（实际安装）`,
+        actual: 'node_modules/vike 读不到版本',
         fix: '跑 npm ci 装到 lockfile；范围不对就改 package.json 并重跑 npm i',
       },
     ];
   }
 
-  if (installed[0] !== ASTRO_MAJOR) {
+  if (installed[0] !== VIKE_MAJOR || installed[1] !== VIKE_MINOR) {
     return [
       {
-        code: 'astro-major-mismatch',
-        requirement: `astro ${ASTRO_MAJOR}.x（实际安装，见 docs/spec/toolchain.md §1）`,
-        actual: `astro ${astroVersion}`,
-        fix: '查 npm ls astro；升/降 astro 必须与 @astrojs/* 同一次动作',
+        code: 'vike-version-mismatch',
+        requirement: `vike ${VIKE_MAJOR}.${VIKE_MINOR}.x（实际安装，见 docs/spec/toolchain.md §1）`,
+        actual: `vike ${vikeVersion}`,
+        fix: '查 npm ls vike vike-react；升级 Vike 时同步升级 vike-react',
       },
     ];
   }
@@ -188,10 +189,10 @@ function checkLockfile(manifest, lockfile) {
   return [];
 }
 
-export function checkToolchain({ nodeVersion, astroVersion, manifest, lockfile }) {
+export function checkToolchain({ nodeVersion, vikeVersion, manifest, lockfile }) {
   return [
     ...checkNode(nodeVersion, manifest?.engines?.node),
-    ...checkAstro(astroVersion, manifest),
+    ...checkVike(vikeVersion, manifest),
     ...checkLockfile(manifest, lockfile),
   ];
 }
@@ -221,7 +222,7 @@ function main() {
   const root = process.cwd();
   const violations = checkToolchain({
     nodeVersion: process.versions.node,
-    astroVersion: readJson(resolve(root, 'node_modules/astro/package.json'))?.version,
+    vikeVersion: readJson(resolve(root, 'node_modules/vike/package.json'))?.version,
     manifest: readJson(resolve(root, 'package.json')),
     lockfile: readJson(resolve(root, 'package-lock.json')),
   });
@@ -232,7 +233,7 @@ function main() {
     return;
   }
 
-  console.log(`工具链自检通过：Node ${process.versions.node}、astro ${ASTRO_MAJOR}.x。`);
+  console.log(`工具链自检通过：Node ${process.versions.node}、vike ${VIKE_MAJOR}.${VIKE_MINOR}.x。`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
