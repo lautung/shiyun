@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { generateSitemap } from './generate-sitemap.mjs';
+import { findScripts } from './lib/html-scripts.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, 'dist');
@@ -34,7 +35,7 @@ const htmlFiles = walk(dist).filter((path) => path.endsWith('.html'));
 
 for (const htmlPath of htmlFiles) {
   const html = readFileSync(htmlPath, 'utf8');
-  const scripts = [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/gi)];
+  const scripts = findScripts(html);
   for (const script of scripts) {
     if (!/\btype=["']application\/ld\+json["']/i.test(script[1])) {
       throw new Error(`HTML-only 页面不允许客户端脚本：${relative(root, htmlPath)}`);

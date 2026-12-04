@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { findScripts } from '../lib/html-scripts.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, 'dist');
@@ -71,7 +72,7 @@ for (const htmlPath of htmlFiles) {
   const html = readFileSync(htmlPath, 'utf8');
   const relativePath = htmlPath.slice(dist.length + 1).replaceAll('\\', '/');
 
-  const scripts = [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/gi)];
+  const scripts = findScripts(html);
   for (const script of scripts) {
     if (!/\btype=["']application\/ld\+json["']/i.test(script[1])) {
       violations.push({ file: relativePath, message: '存在非 application/ld+json 的 script 标签' });
