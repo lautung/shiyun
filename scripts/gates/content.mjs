@@ -2,7 +2,7 @@
  * 工具链版本自检。
  *
  * 纯函数 checkToolchain 吃全部输入（不读 process.version、不读磁盘），由薄 CLI 负责
- * 读文件、打印、退出。为什么断言这四件事、失败该怎么修，见 docs/spec/toolchain.md §4.1。
+ * 读文件、打印、退出。为什么断言这几件事、失败该怎么修，见 docs/spec/toolchain.md §4.1。
  *
  * npm 的版本地板不在这里断言：它由 .npmrc 的 engine-strict 在安装时拦（engines.npm），
  * 一条规则只在一层实现。这个门管的是「装完之后仍然可能错了」的那几件事。
@@ -12,9 +12,28 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-/** Vike 的 0.x caret 锁定 minor；唯一真源是 docs/spec/toolchain.md §1。 */
-const VIKE_MAJOR = 0;
-const VIKE_MINOR = 4;
+/** Vike 的地板；唯一真源是 docs/spec/toolchain.md §1。0.x 的 caret 同时锁住 minor。 */
+const VIKE_RANGE = '^0.4.271';
+
+/**
+ * Vike HTML-only 栈必须成对存在：官方集成不声明 peerDependencies，npm 不会拦版本不匹配，
+ * 少声明一个就是 #19 判定过的「静默、不报错、上线后才发现」。真源见 docs/spec/toolchain.md §4.1。
+ */
+const REQUIRED_STACK = [
+  'vike-react',
+  'react',
+  'react-dom',
+  'vite',
+  'tailwindcss',
+  '@tailwindcss/vite',
+];
+
+const REINSTALL_FIX = '跑 npm ci 装到 lockfile；范围不对就改 package.json 并重跑 npm i';
+
+/** package.json 的全部直接依赖；manifest 读不到时返回空对象，让下游各自判违例。 */
+function declaredDeps(manifest) {
+  return { ...manifest?.dependencies, ...manifest?.devDependencies };
+}
 
 /** 把 "22.23.4" 解析成 [22, 23, 4]；解析不了返回 null。 */
 function parseVersion(raw) {
@@ -80,7 +99,7 @@ function checkNode(nodeVersion, range) {
       code: 'node-below-engines',
       requirement: `Node ${range}`,
       actual: `Node ${nodeVersion}`,
-      fix: '升 Node 到 .node-version 里的版本（Volta / nvm 可自动切换）',
+      fix: '升 Node 到 .node-version 里的版本（Volta / nvm 可自动切换），再跑 npm ci 重装依赖',
     },
   ];
 }
@@ -105,23 +124,89 @@ function checkVike(vikeVersion, manifest) {
         code: 'vike-not-installed',
         requirement: `vike ${declared}（实际安装）`,
         actual: 'node_modules/vike 读不到版本',
-        fix: '跑 npm ci 装到 lockfile；范围不对就改 package.json 并重跑 npm i',
+        fix: REINSTALL_FIX,
       },
     ];
   }
 
-  if (installed[0] !== VIKE_MAJOR || installed[1] !== VIKE_MINOR) {
+  if (satisfiesRange(vikeVersion, VIKE_RANGE) !== true) {
     return [
       {
         code: 'vike-version-mismatch',
-        requirement: `vike ${VIKE_MAJOR}.${VIKE_MINOR}.x（实际安装，见 docs/spec/toolchain.md §1）`,
+        requirement: `vike ${VIKE_RANGE}（实际安装，见 docs/spec/toolchain.md §1）`,
         actual: `vike ${vikeVersion}`,
         fix: '查 npm ls vike vike-react；升级 Vike 时同步升级 vike-react',
       },
     ];
   }
 
+  // 地板来自 spec，声明范围来自 package.json；两者都要满足，避免其中一份悄悄漂移。
+  if (satisfiesRange(vikeVersion, declared) !== true) {
+    return [
+      {
+        code: 'vike-version-mismatch',
+        requirement: `vike ${declared}（package.json 声明范围，实际安装）`,
+        actual: `vike ${vikeVersion}`,
+        fix: '跑 npm ci 装回 lockfile 的版本；确认 package.json 的范围与 docs/spec/toolchain.md §1 一致',
+      },
+    ];
+  }
+
   return [];
+}
+
+/**
+ * 每个直接依赖都必须真的装上了，且装上的版本满足 package.json 声明的范围。
+ * vike 由 checkVike 单独判，这里管其余的——「装了一半」或「装成了范围外的版本」
+ * 都不能因为 vike 装好了就放过。范围由 npm ci 按 lockfile 保证，这里只做安装后复验。
+ */
+function checkInstalled(manifest, installedVersions) {
+  const declared = declaredDeps(manifest);
+
+  return Object.keys(declared)
+    .filter((name) => name !== 'vike')
+    .flatMap((name) => {
+      const version = installedVersions?.[name];
+      if (version === undefined || version === null) {
+        return [
+          {
+            code: 'dependency-not-installed',
+            requirement: `${name} ${declared[name]}（实际安装）`,
+            actual: `node_modules/${name} 读不到版本`,
+            fix: REINSTALL_FIX,
+          },
+        ];
+      }
+
+      if (satisfiesRange(version, declared[name]) !== true) {
+        return [
+          {
+            code: 'dependency-version-mismatch',
+            requirement: `${name} ${declared[name]}（实际安装）`,
+            actual: `${name} ${version}`,
+            fix: `查 npm ls ${name}；跑 npm ci 装回 lockfile 的版本`,
+          },
+        ];
+      }
+
+      return [];
+    });
+}
+
+/** 栈里的每个依赖都必须在 package.json 声明；声明缺失即违例，不跳过。 */
+function checkStackDeclared(manifest) {
+  const declared = declaredDeps(manifest);
+  const missing = REQUIRED_STACK.filter((name) => !declared[name]);
+  if (missing.length === 0) return [];
+
+  return [
+    {
+      code: 'stack-not-declared',
+      requirement: `package.json 声明 ${REQUIRED_STACK.join('、')}`,
+      actual: `缺 ${missing.join('、')} 的直接依赖声明`,
+      fix: '把缺的依赖加回 package.json，并跑 npm i 重建 lockfile 后提交',
+    },
+  ];
 }
 
 /**
@@ -140,7 +225,7 @@ function checkLockfile(manifest, lockfile) {
     ];
   }
 
-  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
+  const declared = declaredDeps(manifest);
   const rootEntry = lockfile.packages[''] ?? {};
   const declaredInRoot = { ...rootEntry.dependencies, ...rootEntry.devDependencies };
   const names = Object.keys(declared);
@@ -189,10 +274,12 @@ function checkLockfile(manifest, lockfile) {
   return [];
 }
 
-export function checkToolchain({ nodeVersion, vikeVersion, manifest, lockfile }) {
+export function checkToolchain({ nodeVersion, installedVersions, manifest, lockfile }) {
   return [
     ...checkNode(nodeVersion, manifest?.engines?.node),
-    ...checkVike(vikeVersion, manifest),
+    ...checkVike(installedVersions?.vike, manifest),
+    ...checkInstalled(manifest, installedVersions),
+    ...checkStackDeclared(manifest),
     ...checkLockfile(manifest, lockfile),
   ];
 }
@@ -220,10 +307,18 @@ function report(violations) {
 
 function main() {
   const root = process.cwd();
+  const manifest = readJson(resolve(root, 'package.json'));
+  const installedVersions = Object.fromEntries(
+    Object.keys(declaredDeps(manifest)).map((name) => [
+      name,
+      readJson(resolve(root, 'node_modules', name, 'package.json'))?.version,
+    ]),
+  );
+
   const violations = checkToolchain({
     nodeVersion: process.versions.node,
-    vikeVersion: readJson(resolve(root, 'node_modules/vike/package.json'))?.version,
-    manifest: readJson(resolve(root, 'package.json')),
+    installedVersions,
+    manifest,
     lockfile: readJson(resolve(root, 'package-lock.json')),
   });
 
@@ -233,7 +328,7 @@ function main() {
     return;
   }
 
-  console.log(`工具链自检通过：Node ${process.versions.node}、vike ${VIKE_MAJOR}.${VIKE_MINOR}.x。`);
+  console.log(`工具链自检通过：Node ${process.versions.node}、vike ${VIKE_RANGE}。`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
