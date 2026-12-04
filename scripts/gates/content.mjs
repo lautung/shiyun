@@ -12,9 +12,21 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-/** Vike 的 0.x caret 锁定 minor；唯一真源是 docs/spec/toolchain.md §1。 */
-const VIKE_MAJOR = 0;
-const VIKE_MINOR = 4;
+/** Vike 的地板；唯一真源是 docs/spec/toolchain.md §1。0.x 的 caret 同时锁住 minor。 */
+const VIKE_RANGE = '^0.4.271';
+
+/**
+ * Vike HTML-only 栈必须成对存在：官方集成不声明 peerDependencies，npm 不会拦版本不匹配，
+ * 少声明一个就是 #19 判定过的「静默、不报错、上线后才发现」。真源见 docs/spec/toolchain.md §4.1。
+ */
+const REQUIRED_STACK = [
+  'vike-react',
+  'react',
+  'react-dom',
+  'vite',
+  'tailwindcss',
+  '@tailwindcss/vite',
+];
 
 /** 把 "22.23.4" 解析成 [22, 23, 4]；解析不了返回 null。 */
 function parseVersion(raw) {
@@ -110,11 +122,11 @@ function checkVike(vikeVersion, manifest) {
     ];
   }
 
-  if (installed[0] !== VIKE_MAJOR || installed[1] !== VIKE_MINOR) {
+  if (satisfiesRange(vikeVersion, VIKE_RANGE) !== true) {
     return [
       {
         code: 'vike-version-mismatch',
-        requirement: `vike ${VIKE_MAJOR}.${VIKE_MINOR}.x（实际安装，见 docs/spec/toolchain.md §1）`,
+        requirement: `vike ${VIKE_RANGE}（实际安装，见 docs/spec/toolchain.md §1）`,
         actual: `vike ${vikeVersion}`,
         fix: '查 npm ls vike vike-react；升级 Vike 时同步升级 vike-react',
       },
@@ -122,6 +134,40 @@ function checkVike(vikeVersion, manifest) {
   }
 
   return [];
+}
+
+/**
+ * 每个直接依赖都必须真的装上了（node_modules 里读得到可解析的版本）。
+ * vike 由 checkVike 单独判，这里管其余的——「装了一半」不能因为 vike 装好了就放过。
+ */
+function checkInstalled(manifest, installedVersions) {
+  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
+
+  return Object.keys(declared)
+    .filter((name) => name !== 'vike')
+    .filter((name) => !parseVersion(installedVersions?.[name]))
+    .map((name) => ({
+      code: 'dependency-not-installed',
+      requirement: `${name} ${declared[name]}（实际安装）`,
+      actual: `node_modules/${name} 读不到可解析的版本`,
+      fix: '跑 npm ci 装到 lockfile；范围不对就改 package.json 并重跑 npm i',
+    }));
+}
+
+/** 栈里的每个依赖都必须在 package.json 声明；声明缺失即违例，不跳过。 */
+function checkStackDeclared(manifest) {
+  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
+  const missing = REQUIRED_STACK.filter((name) => !declared[name]);
+  if (missing.length === 0) return [];
+
+  return [
+    {
+      code: 'stack-not-declared',
+      requirement: `package.json 声明 ${REQUIRED_STACK.join('、')}`,
+      actual: `缺 ${missing.join('、')} 的直接依赖声明`,
+      fix: '把缺的依赖加回 package.json，并跑 npm i 重建 lockfile 后提交',
+    },
+  ];
 }
 
 /**
@@ -189,10 +235,12 @@ function checkLockfile(manifest, lockfile) {
   return [];
 }
 
-export function checkToolchain({ nodeVersion, vikeVersion, manifest, lockfile }) {
+export function checkToolchain({ nodeVersion, installedVersions, manifest, lockfile }) {
   return [
     ...checkNode(nodeVersion, manifest?.engines?.node),
-    ...checkVike(vikeVersion, manifest),
+    ...checkVike(installedVersions?.vike, manifest),
+    ...checkInstalled(manifest, installedVersions),
+    ...checkStackDeclared(manifest),
     ...checkLockfile(manifest, lockfile),
   ];
 }
@@ -220,10 +268,19 @@ function report(violations) {
 
 function main() {
   const root = process.cwd();
+  const manifest = readJson(resolve(root, 'package.json'));
+  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
+  const installedVersions = Object.fromEntries(
+    Object.keys(declared).map((name) => [
+      name,
+      readJson(resolve(root, 'node_modules', name, 'package.json'))?.version,
+    ]),
+  );
+
   const violations = checkToolchain({
     nodeVersion: process.versions.node,
-    vikeVersion: readJson(resolve(root, 'node_modules/vike/package.json'))?.version,
-    manifest: readJson(resolve(root, 'package.json')),
+    installedVersions,
+    manifest,
     lockfile: readJson(resolve(root, 'package-lock.json')),
   });
 
@@ -233,7 +290,7 @@ function main() {
     return;
   }
 
-  console.log(`工具链自检通过：Node ${process.versions.node}、vike ${VIKE_MAJOR}.${VIKE_MINOR}.x。`);
+  console.log(`工具链自检通过：Node ${process.versions.node}、vike ${VIKE_RANGE}。`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
