@@ -14,7 +14,7 @@
 - 提交信息使用中文，格式：`<类型>: <简述>`，类型取 `feat` / `fix` / `docs` / `chore` / `refactor`。
 - 不提交 `node_modules/`、构建产物、`.env` 及本地缓存。
 - CI/CD：GitHub Actions 复用 `npm run check`、`npm test`、`npm run gates`、`npm audit --audit-level=high`；`main` 必需检查名为 `check`，通过后自动部署到 Cloudflare Pages（Direct Upload）。不要另立一套只在 CI 里运行的内容规则。
-- 分支保护：`main` 必须 PR、检查通过、分支最新、至少 1 个审批；禁止强推与删除，管理员豁免审批。不得直接推送 `main`。
+- 分支保护：`main` 必须 PR、检查通过、分支最新、PR 对话全部解决；禁止强推与删除。**不要求审批**（`required_approving_review_count = 0`），单人仓库自审自合。不得直接推送 `main`。
 - 许可：代码 MIT、自建内容 CC BY-SA 4.0、字体 SIL OFL 1.1。唯一真源是 [`docs/spec/licensing.md`](docs/spec/licensing.md)，改许可只改它，别在别处另立说法。
 
 ## 技能
