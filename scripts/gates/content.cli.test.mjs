@@ -21,7 +21,7 @@ const STACK = {
 const RUNTIME = ['vike', 'vike-react', 'react', 'react-dom'];
 const BUILD_TIME = ['vite', 'tailwindcss', '@tailwindcss/vite'];
 
-function makeFixtureRoot({ nodeFloor, uninstalled = [] }) {
+function makeFixtureRoot({ nodeFloor, uninstalled = [], installedOverrides = {} }) {
   const root = mkdtempSync(join(tmpdir(), 'shiyun-gates-'));
   const manifest = {
     name: 'toolchain-fixture',
@@ -50,7 +50,7 @@ function makeFixtureRoot({ nodeFloor, uninstalled = [] }) {
     mkdirSync(join(root, 'node_modules', name), { recursive: true });
     writeFileSync(
       join(root, 'node_modules', name, 'package.json'),
-      JSON.stringify({ name, version }),
+      JSON.stringify({ name, version: installedOverrides[name] ?? version }),
     );
   }
   return root;
@@ -99,6 +99,20 @@ test('node_modules 里少装一个栈依赖时退 1，不静默通过', () => {
     const result = runGate(root);
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /vike-react/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('装上了但版本落在声明范围外时退 1，不静默通过', () => {
+  const root = makeFixtureRoot({
+    nodeFloor: `>=${process.versions.node}`,
+    installedOverrides: { react: '18.2.0' },
+  });
+  try {
+    const result = runGate(root);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /react/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

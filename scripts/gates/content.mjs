@@ -2,7 +2,7 @@
  * 工具链版本自检。
  *
  * 纯函数 checkToolchain 吃全部输入（不读 process.version、不读磁盘），由薄 CLI 负责
- * 读文件、打印、退出。为什么断言这四件事、失败该怎么修，见 docs/spec/toolchain.md §4.1。
+ * 读文件、打印、退出。为什么断言这几件事、失败该怎么修，见 docs/spec/toolchain.md §4.1。
  *
  * npm 的版本地板不在这里断言：它由 .npmrc 的 engine-strict 在安装时拦（engines.npm），
  * 一条规则只在一层实现。这个门管的是「装完之后仍然可能错了」的那几件事。
@@ -27,6 +27,13 @@ const REQUIRED_STACK = [
   'tailwindcss',
   '@tailwindcss/vite',
 ];
+
+const REINSTALL_FIX = '跑 npm ci 装到 lockfile；范围不对就改 package.json 并重跑 npm i';
+
+/** package.json 的全部直接依赖；manifest 读不到时返回空对象，让下游各自判违例。 */
+function declaredDeps(manifest) {
+  return { ...manifest?.dependencies, ...manifest?.devDependencies };
+}
 
 /** 把 "22.23.4" 解析成 [22, 23, 4]；解析不了返回 null。 */
 function parseVersion(raw) {
@@ -92,7 +99,7 @@ function checkNode(nodeVersion, range) {
       code: 'node-below-engines',
       requirement: `Node ${range}`,
       actual: `Node ${nodeVersion}`,
-      fix: '升 Node 到 .node-version 里的版本（Volta / nvm 可自动切换）',
+      fix: '升 Node 到 .node-version 里的版本（Volta / nvm 可自动切换），再跑 npm ci 重装依赖',
     },
   ];
 }
@@ -117,7 +124,7 @@ function checkVike(vikeVersion, manifest) {
         code: 'vike-not-installed',
         requirement: `vike ${declared}（实际安装）`,
         actual: 'node_modules/vike 读不到版本',
-        fix: '跑 npm ci 装到 lockfile；范围不对就改 package.json 并重跑 npm i',
+        fix: REINSTALL_FIX,
       },
     ];
   }
@@ -133,30 +140,62 @@ function checkVike(vikeVersion, manifest) {
     ];
   }
 
+  // 地板来自 spec，声明范围来自 package.json；两者都要满足，避免其中一份悄悄漂移。
+  if (satisfiesRange(vikeVersion, declared) !== true) {
+    return [
+      {
+        code: 'vike-version-mismatch',
+        requirement: `vike ${declared}（package.json 声明范围，实际安装）`,
+        actual: `vike ${vikeVersion}`,
+        fix: '跑 npm ci 装回 lockfile 的版本；确认 package.json 的范围与 docs/spec/toolchain.md §1 一致',
+      },
+    ];
+  }
+
   return [];
 }
 
 /**
- * 每个直接依赖都必须真的装上了（node_modules 里读得到可解析的版本）。
- * vike 由 checkVike 单独判，这里管其余的——「装了一半」不能因为 vike 装好了就放过。
+ * 每个直接依赖都必须真的装上了，且装上的版本满足 package.json 声明的范围。
+ * vike 由 checkVike 单独判，这里管其余的——「装了一半」或「装成了范围外的版本」
+ * 都不能因为 vike 装好了就放过。范围由 npm ci 按 lockfile 保证，这里只做安装后复验。
  */
 function checkInstalled(manifest, installedVersions) {
-  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
+  const declared = declaredDeps(manifest);
 
   return Object.keys(declared)
     .filter((name) => name !== 'vike')
-    .filter((name) => !parseVersion(installedVersions?.[name]))
-    .map((name) => ({
-      code: 'dependency-not-installed',
-      requirement: `${name} ${declared[name]}（实际安装）`,
-      actual: `node_modules/${name} 读不到可解析的版本`,
-      fix: '跑 npm ci 装到 lockfile；范围不对就改 package.json 并重跑 npm i',
-    }));
+    .flatMap((name) => {
+      const version = installedVersions?.[name];
+      if (version === undefined || version === null) {
+        return [
+          {
+            code: 'dependency-not-installed',
+            requirement: `${name} ${declared[name]}（实际安装）`,
+            actual: `node_modules/${name} 读不到版本`,
+            fix: REINSTALL_FIX,
+          },
+        ];
+      }
+
+      if (satisfiesRange(version, declared[name]) !== true) {
+        return [
+          {
+            code: 'dependency-version-mismatch',
+            requirement: `${name} ${declared[name]}（实际安装）`,
+            actual: `${name} ${version}`,
+            fix: `查 npm ls ${name}；跑 npm ci 装回 lockfile 的版本`,
+          },
+        ];
+      }
+
+      return [];
+    });
 }
 
 /** 栈里的每个依赖都必须在 package.json 声明；声明缺失即违例，不跳过。 */
 function checkStackDeclared(manifest) {
-  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
+  const declared = declaredDeps(manifest);
   const missing = REQUIRED_STACK.filter((name) => !declared[name]);
   if (missing.length === 0) return [];
 
@@ -186,7 +225,7 @@ function checkLockfile(manifest, lockfile) {
     ];
   }
 
-  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
+  const declared = declaredDeps(manifest);
   const rootEntry = lockfile.packages[''] ?? {};
   const declaredInRoot = { ...rootEntry.dependencies, ...rootEntry.devDependencies };
   const names = Object.keys(declared);
@@ -269,9 +308,8 @@ function report(violations) {
 function main() {
   const root = process.cwd();
   const manifest = readJson(resolve(root, 'package.json'));
-  const declared = { ...manifest?.dependencies, ...manifest?.devDependencies };
   const installedVersions = Object.fromEntries(
-    Object.keys(declared).map((name) => [
+    Object.keys(declaredDeps(manifest)).map((name) => [
       name,
       readJson(resolve(root, 'node_modules', name, 'package.json'))?.version,
     ]),

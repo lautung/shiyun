@@ -121,17 +121,38 @@ test('栈里其它依赖没装上时违例，不因为 vike 装好了就跳过',
   assert.deepEqual(codes(violations), ['dependency-not-installed']);
 });
 
-test('全部直接依赖都没装上时，逐个报出而不是只报第一个', () => {
+test('装上了但不满足声明范围的版本算违例（react 装成 18.2.0）', () => {
+  const violations = checkToolchain(withInstalled({ react: '18.2.0' }));
+  assert.deepEqual(codes(violations), ['dependency-version-mismatch']);
+});
+
+test('装上了但不满足声明范围的版本算违例（vite 装成 7.0.0）', () => {
+  const violations = checkToolchain(withInstalled({ vite: '7.0.0' }));
+  assert.deepEqual(codes(violations), ['dependency-version-mismatch']);
+});
+
+test('装成预发布版本时不满足 caret 范围，同样违例', () => {
+  const violations = checkToolchain(withInstalled({ react: '19.3.1-rc.1' }));
+  assert.deepEqual(codes(violations), ['dependency-version-mismatch']);
+});
+
+test('全部直接依赖都没装上时，每个都报出来而不是只报第一个', () => {
   const violations = checkToolchain(greenInput({ installedVersions: {} }));
-  assert.deepEqual(codes(violations), [
-    'vike-not-installed',
-    'dependency-not-installed',
-    'dependency-not-installed',
-    'dependency-not-installed',
-    'dependency-not-installed',
-    'dependency-not-installed',
-    'dependency-not-installed',
-  ]);
+  const declared = {
+    ...greenInput().manifest.dependencies,
+    ...greenInput().manifest.devDependencies,
+  };
+
+  assert.ok(codes(violations).includes('vike-not-installed'));
+  for (const name of Object.keys(declared).filter((entry) => entry !== 'vike')) {
+    assert.ok(
+      violations.some(
+        (violation) =>
+          violation.code === 'dependency-not-installed' && violation.requirement.startsWith(name),
+      ),
+      `缺少 ${name} 的未安装违例`,
+    );
+  }
 });
 
 test('lockfile 不存在时违例', () => {
@@ -187,7 +208,7 @@ test('caret 范围 ^0.4.271 不接受跨 minor 的 0.5.0', () => {
     },
   };
   const violations = checkToolchain(
-    greenInput({ manifest, lockfile, installedVersions: { ...base.installedVersions, example: '0.5.0' } }),
+    greenInput({ manifest, lockfile, installedVersions: { ...base.installedVersions, example: '0.4.1' } }),
   );
   assert.deepEqual(codes(violations), ['lockfile-out-of-sync']);
 });
@@ -215,7 +236,7 @@ test('caret 范围 ^0.0.3 只允许精确版本', () => {
     [],
   );
   assert.deepEqual(
-    codes(checkToolchain(greenInput({ manifest, lockfile: lockfileFor('0.0.4'), installedVersions: installedFor('0.0.4') }))),
+    codes(checkToolchain(greenInput({ manifest, lockfile: lockfileFor('0.0.4'), installedVersions: installedFor('0.0.3') }))),
     ['lockfile-out-of-sync'],
   );
 });
