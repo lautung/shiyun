@@ -72,7 +72,7 @@ npm run deploy         # 完整门禁后部署到 Cloudflare（需本机登录�
 
 - Pull Request 运行类型检查、测试与完整构建门禁；必需状态检查名为 `check`。
 - `main` 推送在检查通过后自动部署到 Cloudflare Pages（Direct Upload），Pages 项目名为 `shiyun`，生产分支为 `main`，部署任务使用 `production` 环境。
-- `main` 要求通过 PR 合并、状态检查通过、分支保持最新、至少 1 个审批；禁止强推与删除。管理员豁免审批，避免单人仓库无法合并自己的 PR。
+- `main` 要求通过 PR 合并、状态检查通过、分支保持最新、PR 对话全部解决；禁止强推与删除。不要求审批，单人仓库自审自合。
 - 本地 `npm run deploy` 保留为手动部署通道。
 
 首次配置自动部署时，在 GitHub 仓库的 Settings → Secrets and variables → Actions 中新增：
