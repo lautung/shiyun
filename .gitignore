@@ -35,5 +35,8 @@ yarn-error.log*
 .temp/
 tmp/
 
+# 本地原型与样张（不入库）
+prototype/
+
 # Cloudflare Wrangler 本地状态
 .wrangler/
