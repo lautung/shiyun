@@ -28,6 +28,56 @@
       "height": 2748,
       "html": ".stitch/designs/home-mobile.html",
       "screenshot": ".stitch/designs/home-mobile.png"
+    },
+    "poem-desktop": {
+      "id": "dfa81eca895d4300b9b8af945b7f80e4",
+      "sourceScreen": "projects/5464079865056696425/screens/dfa81eca895d4300b9b8af945b7f80e4",
+      "title": "Shiyun — Single-Poem Reading Page",
+      "deviceType": "DESKTOP",
+      "width": 2560,
+      "height": 4098,
+      "html": ".stitch/designs/poem-desktop-light.html",
+      "screenshot": ".stitch/designs/poem-desktop-light.png"
+    },
+    "poem-desktop-dark": {
+      "id": "929f6a9e75b7406b819ab34dcb0fad2f",
+      "sourceScreen": "projects/5464079865056696425/screens/929f6a9e75b7406b819ab34dcb0fad2f",
+      "title": "Shiyun — Single-Poem Reading Page (Dark, candidate A)",
+      "deviceType": "DESKTOP",
+      "width": 2560,
+      "height": 4098,
+      "html": ".stitch/designs/poem-desktop-dark.html",
+      "screenshot": ".stitch/designs/poem-desktop-dark.png"
+    },
+    "poem-desktop-print": {
+      "id": "dbf8c4ee058f40bf9ff18bd734be2903",
+      "sourceScreen": "projects/5464079865056696425/screens/dbf8c4ee058f40bf9ff18bd734be2903",
+      "title": "Shiyun — Single-Poem Reading Page (Print, P3)",
+      "deviceType": "DESKTOP",
+      "width": 2560,
+      "height": 3161,
+      "html": ".stitch/designs/poem-desktop-print.html",
+      "screenshot": ".stitch/designs/poem-desktop-print.png"
+    },
+    "home-desktop-dark": {
+      "id": "dce2d1989c33476c8ce0d4157a3348cd",
+      "sourceScreen": "projects/5464079865056696425/screens/dce2d1989c33476c8ce0d4157a3348cd",
+      "title": "Shiyun — Homepage (Dark, candidate A)",
+      "deviceType": "DESKTOP",
+      "width": 2560,
+      "height": 2144,
+      "html": ".stitch/designs/home-desktop-dark.html",
+      "screenshot": ".stitch/designs/home-desktop-dark.png"
+    },
+    "home-mobile-dark": {
+      "id": "33e170f5ad0e4f6a90c554e151fec123",
+      "sourceScreen": "projects/5464079865056696425/screens/33e170f5ad0e4f6a90c554e151fec123",
+      "title": "Shiyun — Mobile Homepage (Dark, candidate A)",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 2748,
+      "html": ".stitch/designs/home-mobile-dark.html",
+      "screenshot": ".stitch/designs/home-mobile-dark.png"
     }
   }
 }

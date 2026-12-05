@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shiyun 诗韵 — Classical Chinese Poetry, Line by Line</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#e4dedb",
+            "on-error": "#ffffff",
+            "hairline": "rgba(235, 229, 216, 0.16)",
+            "on-surface-variant": "#57413e",
+            "tertiary-container": "#006574",
+            "on-tertiary-fixed": "#001f25",
+            "background": "#fff8f7",
+            "surface-dim": "#ebd5d2",
+            "primary-container": "#a3352a",
+            "tertiary": "#004b57",
+            "primary-fixed": "#ffdad5",
+            "primary": "#821d16",
+            "ink": "#ebe5d8",
+            "cinnabar": "#e0685a",
+            "inverse-surface": "#3a2d2b",
+            "secondary-fixed": "#e7e1de",
+            "on-secondary-container": "#65625f",
+            "on-error-container": "#93000a",
+            "inverse-primary": "#ffb4a9",
+            "secondary-fixed-dim": "#cbc5c2",
+            "on-primary-fixed-variant": "#872018",
+            "secondary": "#615e5b",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "outline": "#8b716d",
+            "primary-fixed-dim": "#ffb4a9",
+            "paper-surface": "#1e1b17",
+            "on-primary-fixed": "#410001",
+            "on-surface": "#241917",
+            "warm-paper": "#15130f",
+            "surface-container-highest": "#f4deda",
+            "on-tertiary-fixed-variant": "#004e5a",
+            "on-tertiary-container": "#95e0f1",
+            "on-background": "#241917",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#87d2e3",
+            "surface-container": "#ffe9e6",
+            "surface": "#fff8f7",
+            "surface-bright": "#fff8f7",
+            "on-secondary-fixed-variant": "#494644",
+            "on-secondary": "#ffffff",
+            "outline-variant": "#dec0bb",
+            "tertiary-fixed": "#a5eeff",
+            "surface-container-low": "#fff0ee",
+            "surface-variant": "#f4deda",
+            "surface-tint": "#a7382d",
+            "muted-ink": "#a39b8c",
+            "on-primary-container": "#ffc6be",
+            "on-secondary-fixed": "#1d1b19",
+            "error": "#ba1a1a",
+            "surface-container-high": "#fae3e0",
+            "inverse-on-surface": "#ffedea"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1.5rem",
+            "space-lg": "2rem",
+            "space-xl": "4rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": [
+              "\"Source Serif 4, Noto Serif SC, serif\""
+            ],
+            "headline-md": [
+              "\"Source Serif 4, Noto Serif SC, serif\""
+            ],
+            "body": [
+              "\"Source Serif 4, Noto Serif SC, serif\""
+            ],
+            "label-sm": [
+              "\"Source Sans 3, sans-serif\""
+            ],
+            "headline-display": [
+              "\"Source Serif 4, Noto Serif SC, serif\""
+            ],
+            "label-md": [
+              "\"Source Sans 3, sans-serif\""
+            ],
+            "headline-lg": [
+              "\"Source Serif 4, Noto Serif SC, serif\""
+            ],
+            "headline-sm": [
+              "\"Source Serif 4, Noto Serif SC, serif\""
+            ]
+          },
+          "fontSize": {
+            "body-lg": [
+              "1.125rem",
+              {
+                "lineHeight": "1.7",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "1.5rem",
+              {
+                "lineHeight": "1.3",
+                "fontWeight": "500"
+              }
+            ],
+            "body": [
+              "1rem",
+              {
+                "lineHeight": "1.7",
+                "fontWeight": "400"
+              }
+            ],
+            "label-sm": [
+              "0.75rem",
+              {
+                "lineHeight": "1.4",
+                "letterSpacing": "0.05em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-display": [
+              "2.5rem",
+              {
+                "lineHeight": "1.2",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "0.875rem",
+              {
+                "lineHeight": "1.4",
+                "letterSpacing": "0.05em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "2rem",
+              {
+                "lineHeight": "1.25",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "1.25rem",
+              {
+                "lineHeight": "1.4",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-warm-paper text-ink antialiased selection:bg-cinnabar/15 selection:text-ink">
+<header class="w-full bg-warm-paper border-b border-hairline">
+<div class="flex justify-between items-center w-full max-w-[52rem] mx-auto px-5 md:px-8 py-4">
+<a class="inline-flex items-baseline gap-2.5 font-headline-md text-headline-md text-ink hover:text-cinnabar transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/">
+<span>Shiyun</span>
+<span aria-hidden="true" class="font-headline-sm text-headline-sm text-muted-ink">诗韵</span>
+</a>
+<nav aria-label="Primary" class="flex items-center gap-6 md:gap-8">
+<a class="text-cinnabar font-label-md text-label-md hover:text-cinnabar transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poems">Poems</a>
+<a class="text-muted-ink font-label-md text-label-md hover:text-cinnabar transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poets">Poets</a>
+<a class="text-muted-ink font-label-md text-label-md hover:text-cinnabar transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/how-to-read">How to read</a>
+</nav>
+</div>
+</header>
+<main class="w-full max-w-[52rem] mx-auto px-5 md:px-8">
+<section class="pt-12 pb-10 md:pt-14 md:pb-12 max-w-[46rem]">
+<p class="font-label-sm text-label-sm text-cinnabar mb-4">Classical Chinese poetry, line by line</p>
+<h1 class="font-headline-display text-headline-display text-ink mb-5">Read a Chinese poem the way a Chinese reader does: one line, then the next.</h1>
+<p class="font-body-lg text-body-lg text-muted-ink mb-6">Twenty classical Chinese poems, with pinyin and plain English — line by line.</p>
+<a class="inline-block font-body text-body text-ink underline decoration-hairline underline-offset-4 hover:text-cinnabar hover:decoration-cinnabar transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/how-to-read">
+        New to this? Read how a Chinese poem works first
+      </a>
+</section>
+<section aria-labelledby="level-1-heading" class="border-t border-hairline pt-8 pb-12 max-w-[46rem]">
+<div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-6">
+<h2 class="font-headline-md text-headline-md text-ink" id="level-1-heading">Level 1</h2>
+<p class="font-label-md text-label-md text-muted-ink">Five poems · twenty characters each</p>
+</div>
+<div class="border-t border-hairline">
+<a class="group grid grid-cols-[2.25rem_1fr_auto] md:grid-cols-[2.75rem_1fr_9rem_2.5rem] items-baseline gap-x-4 gap-y-1 py-4 border-b border-hairline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poems/quiet-night-thoughts">
+<span class="font-label-md text-label-md text-cinnabar">01</span>
+<span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+<span class="font-headline-sm text-headline-sm text-ink group-hover:text-cinnabar transition-colors duration-200">Quiet Night Thoughts</span>
+<span class="font-body text-body text-muted-ink">静夜思</span>
+<span class="font-label-sm text-label-sm text-cinnabar">START HERE</span>
+</span>
+<span class="col-start-2 md:col-start-auto font-body text-body text-muted-ink">Li Bai</span>
+<span class="row-start-1 col-start-3 md:row-start-auto md:col-start-auto text-right font-label-sm text-label-sm text-muted-ink">L1</span>
+</a>
+<a class="group grid grid-cols-[2.25rem_1fr_auto] md:grid-cols-[2.75rem_1fr_9rem_2.5rem] items-baseline gap-x-4 gap-y-1 py-4 border-b border-hairline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poems/climbing-stork-tower">
+<span class="font-label-md text-label-md text-muted-ink">02</span>
+<span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+<span class="font-headline-sm text-headline-sm text-ink group-hover:text-cinnabar transition-colors duration-200">Climbing Stork Tower</span>
+<span class="font-body text-body text-muted-ink">登鹳雀楼</span>
+</span>
+<span class="col-start-2 md:col-start-auto font-body text-body text-muted-ink">Wang Zhihuan</span>
+<span class="row-start-1 col-start-3 md:row-start-auto md:col-start-auto text-right font-label-sm text-label-sm text-muted-ink">L1</span>
+</a>
+<a class="group grid grid-cols-[2.25rem_1fr_auto] md:grid-cols-[2.75rem_1fr_9rem_2.5rem] items-baseline gap-x-4 gap-y-1 py-4 border-b border-hairline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poems/spring-dawn">
+<span class="font-label-md text-label-md text-muted-ink">03</span>
+<span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+<span class="font-headline-sm text-headline-sm text-ink group-hover:text-cinnabar transition-colors duration-200">Spring Dawn</span>
+<span class="font-body text-body text-muted-ink">春晓</span>
+</span>
+<span class="col-start-2 md:col-start-auto font-body text-body text-muted-ink">Meng Haoran</span>
+<span class="row-start-1 col-start-3 md:row-start-auto md:col-start-auto text-right font-label-sm text-label-sm text-muted-ink">L1</span>
+</a>
+<a class="group grid grid-cols-[2.25rem_1fr_auto] md:grid-cols-[2.75rem_1fr_9rem_2.5rem] items-baseline gap-x-4 gap-y-1 py-4 border-b border-hairline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poems/deer-enclosure">
+<span class="font-label-md text-label-md text-muted-ink">04</span>
+<span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+<span class="font-headline-sm text-headline-sm text-ink group-hover:text-cinnabar transition-colors duration-200">Deer Enclosure</span>
+<span class="font-body text-body text-muted-ink">鹿柴</span>
+</span>
+<span class="col-start-2 md:col-start-auto font-body text-body text-muted-ink">Wang Wei</span>
+<span class="row-start-1 col-start-3 md:row-start-auto md:col-start-auto text-right font-label-sm text-label-sm text-muted-ink">L1</span>
+</a>
+<a class="group grid grid-cols-[2.25rem_1fr_auto] md:grid-cols-[2.75rem_1fr_9rem_2.5rem] items-baseline gap-x-4 gap-y-1 py-4 border-b border-hairline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poems/bamboo-lodge">
+<span class="font-label-md text-label-md text-muted-ink">05</span>
+<span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+<span class="font-headline-sm text-headline-sm text-ink group-hover:text-cinnabar transition-colors duration-200">Bamboo Lodge</span>
+<span class="font-body text-body text-muted-ink">竹里馆</span>
+</span>
+<span class="col-start-2 md:col-start-auto font-body text-body text-muted-ink">Wang Wei</span>
+<span class="row-start-1 col-start-3 md:row-start-auto md:col-start-auto text-right font-label-sm text-label-sm text-muted-ink">L1</span>
+</a>
+</div>
+<div class="mt-8 pt-6 border-t border-hairline">
+<a class="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cinnabar" href="/poems">
+<span class="font-label-md text-label-md text-ink group-hover:text-cinnabar transition-colors duration-200">All 20 poems — Levels 1 to 4</span>
+<span class="font-body text-body text-muted-ink group-hover:text-cinnabar transition-colors duration-200">The other fifteen</span>
+</a>
+</div>
+</section>
+</main>
+<footer class="w-full bg-warm-paper border-t border-hairline mt-8">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center w-full max-w-[52rem] mx-auto px-5 md:px-8 py-8 gap-4">
+<p class="font-headline-sm text-headline-sm text-ink">Shiyun · Chinese Poems, Line by Line</p>
+<p class="font-label-sm text-label-sm text-muted-ink">Classical Chinese texts in the public domain · English translations CC BY 4.0</p>
+</div>
+</footer>
+</body></html>

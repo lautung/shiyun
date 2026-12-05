@@ -73,9 +73,14 @@
 
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 1rem); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+
+/* 打印：纸面没有 :target 可命中，不处理就会印出一首没注释的诗 */
+@media print { .endnotes { display: grid } }
 ```
 
 `scroll-padding-top` 取页头高度加 1rem，**不写死像素**——页头高度未锁（[`site-identity.md`](./site-identity.md) 只锁了锁形与字号关系）。
+
+**打印必须全文是不变式**（本节只定它在打印里怎么排，不重新讨论要不要展开）：`@media print` 里强制注区可见。打印下的完整契约（强制浅色 token、隐藏屏幕 chrome、分页策略）见 [`color-dark-print.md`](./color-dark-print.md) §2 / §3。
 
 ### 4.2 三个入口与一种状态
 
@@ -95,6 +100,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 1rem)
 - **被点中的尾注**用中性底色 + 左侧 1px 竖线（`--rule` 系），**不用朱红**；
 - **被点中的诗行**同法，不用朱红描边；
 - 高亮不得只靠颜色区分（色觉差异 + 打印），竖线是给黑白与色弱的那条冗余通道。
+- **竖线在三种模式下的取值**（实测）：浅色 `rgba(27,25,23,0.55)` 3.80:1、暗色 `rgba(235,229,216,0.55)` 5.15:1、打印 `rgba(27,25,23,0.55)`——两边都过 3:1，是唯一在所有模式下都成立的冗余通道。**打印是这条通道的主场**：黑白打印里朱红灰度化后与正文接近，注与诗行的区分完全靠竖线 + 编号，因此打印下竖线不得省略。完整色值与理由见 [`color-dark-print.md`](./color-dark-print.md) §1 / §2 / §3.4。
 
 ---
 
