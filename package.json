@@ -16,8 +16,9 @@
     "check": "tsc --noEmit",
     "test": "tsx --test",
     "gates:content": "node scripts/gates/content.mjs",
+    "gates:docs": "node scripts/gates/docs.mjs",
     "gates:render": "node scripts/gates/render.mjs",
-    "gates": "npm run build && npm run gates:render",
+    "gates": "npm run gates:docs && npm run build && npm run gates:render",
     "pages:ensure": "node scripts/ensure-pages-project.mjs",
     "deploy": "npm run gates && npm run pages:ensure && wrangler pages deploy dist --project-name=shiyun --branch=main"
   },
